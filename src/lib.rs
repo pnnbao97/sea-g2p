@@ -168,19 +168,19 @@ impl G2P {
         th.phonemize_with(text, &self.engine.dict, |latin| self.engine.phonemize(latin))
     }
 
-    #[pyo3(signature = (text, punc_norm=false))]
-    fn phonemize(&self, text: &str, punc_norm: bool) -> PyResult<String> {
+    #[pyo3(signature = (text, punc_norm=false, *, prefer_vi=false))]
+    fn phonemize(&self, text: &str, punc_norm: bool, prefer_vi: bool) -> PyResult<String> {
         let input = if punc_norm { crate::punc::apply_punc_norm(text) } else { text.to_string() };
-        Ok(self.engine.phonemize(&input))
+        Ok(self.engine.phonemize_with_vi_hint(&input, prefer_vi))
     }
 
-    #[pyo3(signature = (texts, punc_norm=false))]
-    fn phonemize_batch(&self, py: Python<'_>, texts: Vec<String>, punc_norm: bool) -> PyResult<Vec<String>> {
+    #[pyo3(signature = (texts, punc_norm=false, *, prefer_vi=false))]
+    fn phonemize_batch(&self, py: Python<'_>, texts: Vec<String>, punc_norm: bool, prefer_vi: bool) -> PyResult<Vec<String>> {
         py.allow_threads(|| {
             use rayon::prelude::*;
             Ok(texts.into_par_iter().map(|t| {
                 let input = if punc_norm { crate::punc::apply_punc_norm(&t) } else { t };
-                self.engine.phonemize(&input)
+                self.engine.phonemize_with_vi_hint(&input, prefer_vi)
             }).collect())
         })
     }
