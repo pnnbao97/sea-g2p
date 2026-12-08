@@ -333,6 +333,10 @@ impl G2PEngine {
     }
 
     pub fn phonemize(&self, text: &str) -> String {
+        self.phonemize_with_vi_hint(text, false)
+    }
+
+    pub(crate) fn phonemize_with_vi_hint(&self, text: &str, prefer_vi: bool) -> String {
         // Curly to straight apostrophe, so "i’m" finds the dictionary entry
         // "i'm" when a caller invokes G2P directly, bypassing the Normalizer.
         let text: std::borrow::Cow<str> = if text.contains('\u{2019}') || text.contains('\u{2018}') {
@@ -414,6 +418,13 @@ impl G2PEngine {
             }
         }
 
+        // Only resolve an isolated shared word. Real code-switching keeps
+        // its contextual rules and explicit English markup takes precedence.
+        if prefer_vi && tokens.iter().filter(|t| t.lang != "punct").count() == 1 {
+            if let Some(token) = tokens.iter_mut().find(|t| t.lang == "common") {
+                token.lang = "vi".to_string();
+            }
+        }
         self.propagate_language(&mut tokens);
 
         let mut result = Vec::new();
