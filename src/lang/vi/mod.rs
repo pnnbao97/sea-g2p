@@ -340,6 +340,11 @@ static RE_MONEY_TR: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"\b(\d{1,4})tr(\d)?
 // letter ("5 - 2i", "1 - 2sin²x"). That is subtraction inside a formula, not a
 // range, so the match is left to RE_MATH_MINUS_COEF.
 static RE_RANGE: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<!\d)(?<!\d[,.])(?<![a-zA-Z])(\d{1,15}(?:[,.]\d{1,15})?)(\s*)[\u2013\-\u2014](\s*)(\d{1,15}(?:[,.]\d{1,15})?)(?!\d)(?![.,]\d)(?![a-zA-Z])").unwrap());
+// Preserve unary minus before the unit or decimal passes consume the number.
+// Skip hyphens attached to identifiers or earlier numeric components.
+static RE_NEG_COMMA_DECIMAL: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\w.,/–—-])-(?=[0-9]+(?:\.[0-9]{3})*,[0-9]+(?![0-9]|[.,][0-9]))").unwrap()
+});
 static RE_DASH_TO_COMMA: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<=\s)[\u2013\-\u2014](?=\s)").unwrap());
 // Minus inside a FORMULA: " - " becomes " trừ " when the left side ends in an
 // exponent (b² - 4ac) or the right side is a number-letter coefficient
@@ -812,6 +817,8 @@ fn stage_ranges_signs(text: &str) -> String {
             format!("mười mũ {}", crate::lang::vi::num2vi::n2w(&exp.replace('+', "")))
         }
     }).into_owned();
+
+    out = RE_NEG_COMMA_DECIMAL.replace_all(&out, " âm ").into_owned();
 
     out = RE_RANGE.replace_all(&out, |caps: &FCaps| {
         let n1_raw = caps.get(1).unwrap().as_str();
