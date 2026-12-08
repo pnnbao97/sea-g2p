@@ -361,7 +361,6 @@ pub static ROMAN_NUMERALS: Lazy<HashMap<char, i32>> = Lazy::new(|| {
 pub static ABBRS: Lazy<HashMap<&'static str, &'static str>> = Lazy::new(|| {
     let mut m = HashMap::new();
     m.insert("v.v", " vân vân"); m.insert("v/v", " về việc");
-    m.insert("đ/c", "địa chỉ");
     m
 });
 
