@@ -51,7 +51,12 @@ def strict_math_inputs():
 def main():
     groups = {"num": [], "math": [], "mix": []}
     for text in regression_inputs():
-        category = "math" if MATH.search(text) else "num" if re.search(r"[0-9]", text) else "mix"
+        if MATH.search(text):
+            category = "math"
+        elif re.search(r"\d", text, flags=re.ASCII):
+            category = "num"
+        else:
+            category = "mix"
         groups[category].append((text, False))
     groups["math"].extend((text, True) for text in strict_math_inputs())
     normalizer = Normalizer()

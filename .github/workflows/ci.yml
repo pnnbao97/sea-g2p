@@ -35,7 +35,7 @@ jobs:
         uv sync --all-extras --dev
 
     - name: Generate Vietnamese audit corpora
-      run: uv run python scripts/generate_audit_corpora.py
+      run: uv run --no-sync --no-build --frozen python scripts/generate_audit_corpora.py
 
     - name: Run tests
       run: |

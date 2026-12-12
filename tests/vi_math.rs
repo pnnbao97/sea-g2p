@@ -43,7 +43,7 @@ fn original_formula_spec() {
         ("\\alpha+\\beta≈π", "an pha cộng bê ta xấp xỉ bằng pi"),
         ("12.50+1", "mười hai phẩy năm không cộng một"),
         ("√12.50", "căn bậc hai của mười hai phẩy năm không, hết căn"),
-        ("A ∩ B", "a giao bê"),
+        ("A\u{00a0}∩\u{2003}B", "a giao bê"),
     ];
     for (formula, expected) in cases {
         assert_eq!(verbalize_math(formula).unwrap(), expected, "{formula}");
