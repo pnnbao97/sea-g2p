@@ -186,10 +186,28 @@ impl G2P {
     }
 }
 
+#[cfg(feature = "python")]
+pyo3::create_exception!(sea_g2p_rs, MathTextError, pyo3::exceptions::PyValueError);
+
+#[cfg(feature = "python")]
+#[pyfunction]
+fn verbalize_math(expression: &str) -> PyResult<String> {
+    lang::vi::math::verbalize_math(expression).map_err(|e| MathTextError::new_err(e.to_string()))
+}
+
+#[cfg(feature = "python")]
+#[pyfunction]
+fn normalize_math_text(text: &str) -> PyResult<String> {
+    lang::vi::math::normalize_math_text(text).map_err(|e| MathTextError::new_err(e.to_string()))
+}
+
 /// sea_g2p_rs: Rust core for sea-g2p
 #[cfg(feature = "python")]
 #[pymodule]
 fn sea_g2p_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add("MathTextError", m.py().get_type::<MathTextError>())?;
+    m.add_function(wrap_pyfunction!(verbalize_math, m)?)?;
+    m.add_function(wrap_pyfunction!(normalize_math_text, m)?)?;
     m.add_class::<G2P>()?;
     m.add_class::<lang::vi::Normalizer>()?;
     m.add_function(wrap_pyfunction!(punc_norm, m)?)?;

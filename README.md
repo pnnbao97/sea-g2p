@@ -277,3 +277,7 @@ To install for development purposes:
    cargo test --release --no-default-features --features capi   # the same, without PyO3
    python -m pytest tests/   # Python end-to-end tests
    ```
+
+### Vietnamese formulas (opt-in)
+
+`Normalizer.normalize(..., math_mode=True)` and `SEAPipeline.run(..., math_mode=True)` read explicitly marked formulas through the Rust Vietnamese reader. See [math reading](docs/math.md) for notation, examples, and errors. Existing behavior is unchanged when the option is omitted.
