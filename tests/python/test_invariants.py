@@ -75,13 +75,16 @@ def test_corpus_inputs_are_fully_covered(filename, request):
     if not path.exists():
         pytest.skip(f"{filename} not generated")
     offenders = {}
+    input_count = 0
     for line in path.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\*\*(\d+)\.\*\*(?:\s*\[[^\]]*\])?\s*(.*)", line)
         if not m:
             continue
+        input_count += 1
         unmapped = norm.audit(m.group(2))
         if unmapped:
             offenders[m.group(1)] = unmapped
+    assert input_count > 0, f"no numbered corpus inputs found in {filename}"
     assert not offenders, f"characters with no reading in {filename}: {offenders}"
 
 
