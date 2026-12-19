@@ -48,6 +48,7 @@
 //! characters for a given input so tests catch them before production does.
 //! See [`audit::audit_unmapped`].
 
+pub mod math;
 pub mod num2vi;
 pub mod num2en;
 pub mod resources;
@@ -1155,6 +1156,23 @@ impl Normalizer {
         }
     }
 
+    /// Opt-in strict math reading before ordinary normalization or Markdown.
+    pub fn normalize_with_math(&self, text: &str, punc_norm: bool) -> Result<String, math::MathTextError> {
+        if self.lang != "vi" {
+            return Err(math::MathTextError("math_mode is supported only for Vietnamese".into()));
+        }
+        Ok(self.normalize(&math::normalize_math_text(text)?, punc_norm))
+    }
+
+    /// Read marked formulas and normalize a complete batch, or return an error.
+    pub fn normalize_all_with_math(&self, texts: Vec<String>, punc_norm: bool) -> Result<Vec<String>, math::MathTextError> {
+        if self.lang != "vi" {
+            return Err(math::MathTextError("math_mode is supported only for Vietnamese".into()));
+        }
+        use rayon::prelude::*;
+        texts.par_iter().map(|t| self.normalize_with_math(t, punc_norm)).collect()
+    }
+
     /// Many texts at once, in parallel.
     pub fn normalize_all(&self, texts: Vec<String>, punc_norm: bool) -> Vec<String> {
         use rayon::prelude::*;
@@ -1173,9 +1191,11 @@ impl Normalizer {
         Self::new(lang, dict_path)
     }
 
-    #[pyo3(name = "normalize", signature = (text, punc_norm=false))]
-    fn py_normalize(&self, text: &str, punc_norm: bool) -> String {
-        self.normalize(text, punc_norm)
+    #[pyo3(name = "normalize", signature = (text, punc_norm=false, math_mode=false))]
+    fn py_normalize(&self, text: &str, punc_norm: bool, math_mode: bool) -> PyResult<String> {
+        if math_mode {
+            self.normalize_with_math(text, punc_norm).map_err(|e| crate::MathTextError::new_err(e.to_string()))
+        } else { Ok(self.normalize(text, punc_norm)) }
     }
 
     #[pyo3(name = "audit")]
@@ -1183,8 +1203,13 @@ impl Normalizer {
         self.audit(text)
     }
 
-    #[pyo3(name = "normalize_batch", signature = (texts, punc_norm=false))]
-    fn py_normalize_batch(&self, py: Python<'_>, texts: Vec<String>, punc_norm: bool) -> PyResult<Vec<String>> {
-        Ok(py.allow_threads(|| self.normalize_all(texts, punc_norm)))
+    #[pyo3(name = "normalize_batch", signature = (texts, punc_norm=false, math_mode=false))]
+    fn py_normalize_batch(&self, py: Python<'_>, texts: Vec<String>, punc_norm: bool, math_mode: bool) -> PyResult<Vec<String>> {
+        py.allow_threads(|| {
+            if math_mode {
+                self.normalize_all_with_math(texts, punc_norm)
+                    .map_err(|e| crate::MathTextError::new_err(e.to_string()))
+            } else { Ok(self.normalize_all(texts, punc_norm)) }
+        })
     }
 }
