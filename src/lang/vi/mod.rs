@@ -345,6 +345,16 @@ static RE_RANGE: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<!\d)(?<!\d[,.])(?<
 static RE_NEG_COMMA_DECIMAL: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?<![\w.,/–—-])-(?=[0-9]+(?:\.[0-9]{3})*,[0-9]+(?![0-9]|[.,][0-9]))").unwrap()
 });
+// The same for a whole or dotted number ("-5 kg", "-2.5 kg", "-10 USD"): the unit
+// and currency passes consume the number without its sign. A number right before
+// the dash ("5 -10 kg") is left alone, since that is as likely a loose range.
+static RE_NEG_NUMBER: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\w.,/^–—-])(?<!\d\s)-(?=[0-9]+(?:\.[0-9]+)*(?![0-9]|[.,/-][0-9]))").unwrap()
+});
+// U+2212 with a space on both sides is a subtraction; anywhere else it is a sign
+// or a range and folds to the ASCII hyphen.
+static RE_MINUS_SIGN: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<!\s)\u{2212}|\u{2212}(?!\s)").unwrap());
+static RE_SPACED_MINUS: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<=\S)\s+\u{2212}\s+(?=\S)").unwrap());
 static RE_DASH_TO_COMMA: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<=\s)[\u2013\-\u2014](?=\s)").unwrap());
 // Minus inside a FORMULA: " - " becomes " trừ " when the left side ends in an
 // exponent (b² - 4ac) or the right side is a number-letter coefficient
@@ -818,7 +828,9 @@ fn stage_ranges_signs(text: &str) -> String {
         }
     }).into_owned();
 
+    out = RE_SPACED_MINUS.replace_all(&out, " trừ ").into_owned();
     out = RE_NEG_COMMA_DECIMAL.replace_all(&out, " âm ").into_owned();
+    out = RE_NEG_NUMBER.replace_all(&out, " âm ").into_owned();
 
     out = RE_RANGE.replace_all(&out, |caps: &FCaps| {
         let n1_raw = caps.get(1).unwrap().as_str();
@@ -1109,6 +1121,9 @@ impl Normalizer {
         // as "...". Any later and an earlier pass would have swallowed "…" as a
         // separator.
         let mut current_text = RE_ELLIPSIS.replace_all(&nfc_text, ".").into_owned();
+        if current_text.contains('\u{2212}') {
+            current_text = RE_MINUS_SIGN.replace_all(&current_text, "-").into_owned();
+        }
 
         // "ln" is the natural logarithm, but nothing downstream knows that: it
         // is a vowel-less pair of Latin letters, so the G2P stage spelled it as
