@@ -449,8 +449,12 @@ pub fn expand_letter(text: &str) -> String {
     }).to_string()
 }
 
+// “đ/c” means address only as a complete token. Do not consume the
+// start of a unit such as “đ/cổ phiếu”; the slash pass handles that.
+static RE_ADDRESS_ABBREV: Lazy<Regex> = Lazy::new(|| Regex::new(r"\bđ/c\b").unwrap());
+
 pub fn expand_abbreviations(text: &str) -> String {
-    let mut result = text.to_string();
+    let mut result = RE_ADDRESS_ABBREV.replace_all(text, "địa chỉ").into_owned();
     for (k, v) in ABBRS.iter() {
         result = result.replace(k, v);
     }
