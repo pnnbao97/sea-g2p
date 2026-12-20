@@ -119,74 +119,25 @@ static RE_DATE_RANGE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
 });
 
-// Short dates that only a time word right before them can settle: a dotted
-// day.month ("ngày 1.5") is otherwise a decimal, and a two-digit year
-// ("30.4.75", "1/5/75") is otherwise a version or a fraction.
-const DATE_CUE: &str = r"(?i)(?<!\w)(ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya)\s+";
-const DATE_END: &str = r"(?!\w)(?![.,/-]\d)";
-
+// A two-digit year ("30.4.75", "1/5/75") is a version or a fraction unless a time
+// word stands right before it. A bare "ngày 1.5" is left as a decimal on purpose:
+// nothing separates it from an amount ("mỗi ngày 1.5 lít").
 static RE_CUED_SHORT_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"{DATE_CUE}(\d{{1,2}})([./-])(\d{{1,2}})\3(\d{{2}}){DATE_END}")).unwrap()
+    Regex::new(r"(?i)(?<!\w)(ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya)\s+(\d{1,2})([./])(\d{1,2})\3(\d{2})(?!\w)(?![.,/-]\d)").unwrap()
 });
 
-static RE_CUED_DOTTED: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(
-        r"{DATE_CUE}(\d{{1,2}})\.(\d{{1,2}})(?:(\s*(?:đến hết|đến|tới|và|-|–)\s*)(\d{{1,2}})\.(\d{{1,2}}))?{DATE_END}"
-    )).unwrap()
-});
-
-// "mỗi ngày 1.5 lít" is an amount per day: a quantifier before the cue or a unit
-// after the number keeps the decimal reading.
-static RE_PER_DAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)(?<!\w)(?:mỗi|một|hằng|hàng|mấy|vài|nhiều|\d+)\s+$").unwrap()
-});
-static RE_UNIT_AFTER: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?ix)^\s*(?:[%‰°$€£₫] | (?:
-        lít|l|ml|cc|kg|g|gr|gam|gram|mg|mcg|ký|kí|ki|cân|lạng|yến|tạ|tấn|
-        km|m|cm|mm|m2|m3|ha|mét|dặm|hải|độ|phần|điểm|lần|
-        giờ|tiếng|phút|giây|h|ngày|đêm|tuần|tháng|năm|
-        nghìn|ngàn|triệu|tr|tỷ|tỉ|đồng|đ|vnd|vnđ|usd|đô|euro|
-        viên|liều|ly|cốc|chai|bữa|suất|bước|calo|kcal|kwh|kw|w|mb|gb|tb
-    )(?!\w))").unwrap()
-});
-
-fn spoken_month(month: i32) -> String {
-    if month == 4 { "tư".to_string() } else { n2w(&month.to_string()) }
-}
-
-fn expand_cued_dates(text: &str) -> String {
-    let int = |s: &str| s.parse::<i32>().unwrap_or(0);
-    let date = |d: &str, m: &str| format!("ngày {} tháng {}", n2w(&int(d).to_string()), spoken_month(int(m)));
-
-    let out = RE_CUED_SHORT_YEAR.replace_all(text, |caps: &Captures| {
-        let (cue, d, sep, m, y) = (&caps[1], &caps[2], &caps[3], &caps[4], &caps[5]);
-        // "ngày 10-12-15" may list three days, so a dash needs a year that
-        // cannot be one.
-        if !is_valid_date(d, m) || (sep == "-" && int(y) <= 31) {
+fn expand_cued_short_year(text: &str) -> String {
+    RE_CUED_SHORT_YEAR.replace_all(text, |caps: &Captures| {
+        let (cue, day, month) = (&caps[1], &caps[2], &caps[4]);
+        if !is_valid_date(day, month) {
             return caps[0].to_string();
         }
-        let year = int(y) + if int(y) < 50 { 2000 } else { 1900 };
-        format!("{} {} năm {}", cue, date(d, m), n2w(&year.to_string()))
-    }).into_owned();
-
-    RE_CUED_DOTTED.replace_all(&out, |caps: &Captures| {
-        let whole = caps.get(0).unwrap();
-        let (cue, d, m) = (&caps[1], &caps[2], &caps[3]);
-        let amount = RE_PER_DAY.is_match(&out[..whole.start()]).unwrap_or(false)
-            || RE_UNIT_AFTER.is_match(&out[whole.end()..]).unwrap_or(false);
-        if amount || !is_valid_date(d, m) {
-            return caps[0].to_string();
-        }
-        match (caps.get(4), caps.get(5), caps.get(6)) {
-            (Some(join), Some(d2), Some(m2)) => {
-                if !is_valid_date(d2.as_str(), m2.as_str()) {
-                    return caps[0].to_string();
-                }
-                let join = match join.as_str().trim() { "-" | "–" => "đến", word => word };
-                format!("{} {} {} {}", cue, date(d, m), join, date(d2.as_str(), m2.as_str()))
-            }
-            _ => format!("{} {}", cue, date(d, m)),
-        }
+        let int = |s: &str| s.parse::<i32>().unwrap_or(0);
+        // 1930-1999 is far more common in writing than 2030-2099 ("2/9/45").
+        let yy = int(&caps[5]);
+        let year = yy + if yy < 30 { 2000 } else { 1900 };
+        let month = if int(month) == 4 { "tư".to_string() } else { n2w(&int(month).to_string()) };
+        format!("{} ngày {} tháng {} năm {}", cue, n2w(&int(day).to_string()), month, n2w(&year.to_string()))
     }).into_owned()
 }
 
@@ -242,7 +193,7 @@ fn norm_time_part(s: &str) -> &str {
 }
 
 pub fn normalize_date(text: &str) -> String {
-    let mut result = expand_cued_dates(text);
+    let mut result = expand_cued_short_year(text);
 
     result = RE_QUY_YEAR.replace_all(&result, |caps: &Captures| {
         let q = caps.get(2).unwrap().as_str();
