@@ -57,8 +57,9 @@ def test_review_examples_with_prefer_vi():
 
 
 def test_math_mode_is_keyword_only():
+    pipeline = SEAPipeline(lang="vi")
     with pytest.raises(TypeError):
-        SEAPipeline(lang="vi").run("$x$", False, True)
+        pipeline.run("$x$", False, True)
     for norm in [Normalizer(), RustNormalizer()]:
         with pytest.raises(TypeError):
             norm.normalize("$x$", False, True)
