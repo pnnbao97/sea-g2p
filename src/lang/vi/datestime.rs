@@ -119,6 +119,28 @@ static RE_DATE_RANGE: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
 });
 
+// A two-digit year ("30.4.75", "1/5/75") is a version or a fraction unless a time
+// word stands right before it. A bare "ngày 1.5" is left as a decimal on purpose:
+// nothing separates it from an amount ("mỗi ngày 1.5 lít").
+static RE_CUED_SHORT_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)(?<!\w)(ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya)\s+(\d{1,2})([./])(\d{1,2})\3(\d{2})(?!\w)(?![.,/-]\d)").unwrap()
+});
+
+fn expand_cued_short_year(text: &str) -> String {
+    RE_CUED_SHORT_YEAR.replace_all(text, |caps: &Captures| {
+        let (cue, day, month) = (&caps[1], &caps[2], &caps[4]);
+        if !is_valid_date(day, month) {
+            return caps[0].to_string();
+        }
+        let int = |s: &str| s.parse::<i32>().unwrap_or(0);
+        // 1930-1999 is far more common in writing than 2030-2099 ("2/9/45").
+        let yy = int(&caps[5]);
+        let year = yy + if yy < 30 { 2000 } else { 1900 };
+        let month = if int(month) == 4 { "tư".to_string() } else { n2w(&int(month).to_string()) };
+        format!("{} ngày {} tháng {} năm {}", cue, n2w(&int(day).to_string()), month, n2w(&year.to_string()))
+    }).into_owned()
+}
+
 static RE_REDUNDANT_NGAY: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?i)\bngày\s+ngày\s+(\S+)").unwrap()
 });
@@ -171,7 +193,7 @@ fn norm_time_part(s: &str) -> &str {
 }
 
 pub fn normalize_date(text: &str) -> String {
-    let mut result = text.to_string();
+    let mut result = expand_cued_short_year(text);
 
     result = RE_QUY_YEAR.replace_all(&result, |caps: &Captures| {
         let q = caps.get(2).unwrap().as_str();
