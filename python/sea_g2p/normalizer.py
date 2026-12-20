@@ -9,9 +9,16 @@ SUPPORTED_LANGS = ("vi", "th", "id")
 
 # Regions an override must not rewrite: the caller already chose the reading.
 _MARKED = r"<en>.*?</en>|<math>.*?</math>"
+# With math_mode the other formula delimiters count too. The dollar rules follow
+# normalize_math_text in src/lang/vi/math.rs, so "$50 và $60" is still prose.
+_MARKED_MATH = (
+    _MARKED
+    + r"|(?<!\\)\$\$.*?\$\$|(?<!\\)\$(?!\s)[^$]+(?<!\s)\$(?!\d)"
+    + r"|\\\(.*?\\\)|\\\[.*?\\\]"
+)
 
 
-def _compile_overrides(overrides: Mapping[str, str]) -> tuple[re.Pattern, dict[str, str]]:
+def _compile_overrides(overrides: Mapping[str, str]) -> tuple[dict[bool, re.Pattern], dict[str, str]]:
     table = {}
     for key, value in overrides.items():
         if not isinstance(key, str) or not isinstance(value, str):
@@ -25,11 +32,14 @@ def _compile_overrides(overrides: Mapping[str, str]) -> tuple[re.Pattern, dict[s
     # Whole tokens only. A hyphen, dot or @ that joins the key to another word
     # makes it part of a longer token ("TT-BTC", "btc.com"), which needs a key
     # of its own.
-    pattern = re.compile(
-        rf"(?P<marked>{_MARKED})|(?<!\w)(?<!\w[-.@])(?:{keys})(?!\w)(?![-.@]\w)",
-        re.DOTALL,
-    )
-    return pattern, table
+    patterns = {
+        math_mode: re.compile(
+            rf"(?P<marked>{marked})|(?<!\w)(?<!\w[-.@])(?:{keys})(?!\w)(?![-.@]\w)",
+            re.DOTALL,
+        )
+        for math_mode, marked in ((False, _MARKED), (True, _MARKED_MATH))
+    }
+    return patterns, table
 
 
 class Normalizer:
@@ -46,7 +56,7 @@ class Normalizer:
     place, for readings that depend on the domain: ``{"BTC": "bitcoin"}``.
     Keys are case-sensitive and match whole tokens; the replacement is
     normalized like any other text. Text inside ``<en>`` and ``<math>`` is
-    left alone.
+    left alone, as is every formula when ``math_mode=True``.
     """
 
     def __init__(self, lang: str = "vi", overrides: Mapping[str, str] | None = None) -> None:
@@ -66,11 +76,11 @@ class Normalizer:
         # owns the dictionary sections those pipelines need.
         self._rs_lang = _RustG2P(db_path) if lang in ("th", "id") else None
     
-    def _apply_overrides(self, text: str) -> str:
+    def _apply_overrides(self, text: str, math_mode: bool = False) -> str:
         if self._overrides is None:
             return text
-        pattern, table = self._overrides
-        return pattern.sub(
+        patterns, table = self._overrides
+        return patterns[math_mode].sub(
             lambda m: m[0] if m["marked"] is not None else table[m[0]],
             unicodedata.normalize("NFC", text),
         )
@@ -98,7 +108,7 @@ class Normalizer:
             return self._rs_lang.normalize_th(text)
         if self.lang == "id":
             return self._rs_lang.normalize_id(text)
-        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm, math_mode=math_mode)
+        return self._rs_normalizer.normalize(self._apply_overrides(text, math_mode), punc_norm, math_mode=math_mode)
 
     def normalize_batch(self, texts: list[str], punc_norm: bool = False, *, math_mode: bool = False) -> list[str]:
         """Normalize multiple texts in parallel using Rust's Rayon."""
@@ -111,7 +121,7 @@ class Normalizer:
         if self.lang == "id":
             return self._rs_lang.normalize_id_batch(texts)
         return self._rs_normalizer.normalize_batch(
-            [self._apply_overrides(t) for t in texts], punc_norm, math_mode=math_mode)
+            [self._apply_overrides(t, math_mode) for t in texts], punc_norm, math_mode=math_mode)
 
     def audit(self, text: str) -> list[str]:
         """Report characters that normalization would drop without speaking them.

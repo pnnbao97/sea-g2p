@@ -144,6 +144,25 @@ pipeline = SEAPipeline(lang="vi", overrides={
 Keys are case-sensitive and match whole tokens, so `BTC` does not touch
 `TT-BTC` or `btc.com`. `Normalizer` takes the same argument.
 
+### Math formulas
+
+Pass `math_mode=True` to read marked formulas (Vietnamese only, off by default):
+
+```python
+normalizer = Normalizer(lang="vi")
+normalizer.normalize(r"Ta có $x^2 + 2,5 \ge \sqrt{y}$.", math_mode=True)
+# 'ta có ích bình phương cộng hai phẩy năm lớn hơn hoặc bằng căn bậc hai của i dài, hết căn.'
+normalizer.normalize(r"Giá $50, với $x \in (0,1)$.", math_mode=True)
+# 'giá năm mươi <en>u s d</en>, với ích thuộc khoảng từ không đến một.'
+```
+
+It reads `$…$`, `$$…$$`, `\(…\)`, `\[…\]` and `<math>…</math>`: fractions, roots,
+powers, subscripts, intervals, sums, integrals and common functions. Notation it
+does not support raises `MathTextError`, so catch it if the text is not yours.
+`SEAPipeline.run` takes the same option. See
+[docs/math.md](https://github.com/pnnbao97/sea-g2p/blob/main/docs/math.md) for
+the full notation.
+
 ## Using it from C / C++
 
 A host that is not Python — a C++ TTS runtime, a mobile app, a game engine — can
@@ -294,7 +313,3 @@ To install for development purposes:
    cargo test --release --no-default-features --features capi   # the same, without PyO3
    python -m pytest tests/   # Python end-to-end tests
    ```
-
-### Vietnamese formulas (opt-in)
-
-`Normalizer.normalize(..., math_mode=True)` and `SEAPipeline.run(..., math_mode=True)` read explicitly marked formulas through the Rust Vietnamese reader. See [math reading](docs/math.md) for notation, examples, and errors. Existing behavior is unchanged when the option is omitted.

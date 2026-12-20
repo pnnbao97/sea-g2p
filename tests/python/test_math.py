@@ -74,3 +74,12 @@ def test_math_mode_is_keyword_only():
 ])
 def test_interval_and_decimal_spans(formula, spoken):
     assert normalize_math_text(f"${formula}$").strip() == spoken
+
+
+@pytest.mark.parametrize("formula,spoken_form", [
+    (r"x \in (0,1) \cup (2,3)", "ích thuộc khoảng từ không đến một hợp khoảng từ hai đến ba"),
+    ("(0,1) ∩ (-2,3)", "khoảng từ không đến một giao khoảng từ âm hai đến ba"),
+    ("(0,1) + (2,3)", "mở ngoặc không phẩy một đóng ngoặc cộng mở ngoặc hai phẩy ba đóng ngoặc"),
+])
+def test_compact_pairs_next_to_set_operators_are_intervals(formula, spoken_form):
+    assert Normalizer().normalize(f"${formula}$", math_mode=True) == spoken_form
