@@ -10,7 +10,7 @@ fn original_formula_spec() {
         ("A∩B", "a giao bê"),
         ("A \\cup B", "a hợp bê"),
         ("[0,2]", "đoạn từ không đến hai"),
-        ("(0,2)", "khoảng từ không đến hai"),
+        ("(0, 2)", "khoảng từ không đến hai"),
         ("[0,2)", "nửa khoảng từ không đến hai, đóng bên trái"),
         ("(0,2]", "nửa khoảng từ không đến hai, đóng bên phải"),
         ("x∈[0,2]", "ích thuộc đoạn từ không đến hai"),
@@ -30,7 +30,7 @@ fn original_formula_spec() {
         ("√x", "căn bậc hai của ích, hết căn"),
         (
             "\\sum_{i=1}^{n} a_i",
-            "tổng từ i bằng một đến en nờ của a chỉ số i, hết tổng",
+            "tổng từ i bằng một đến nờ của a chỉ số i, hết tổng",
         ),
         (
             "\\int_a^b f(x)\\,dx",
@@ -261,4 +261,50 @@ fn function_argument_power_differs_from_function_power() {
         verbalize_math(r"\sin^2 x").unwrap(),
         "mở ngoặc sin của ích đóng ngoặc bình phương"
     );
+}
+
+#[test]
+fn decimal_commas_and_interval_boundaries() {
+    for (formula, expected) in [
+        ("x = 2,5", "ích bằng hai phẩy năm"),
+        ("(2,5)", "mở ngoặc hai phẩy năm đóng ngoặc"),
+        ("(2, 5)", "khoảng từ hai đến năm"),
+        ("(2;5)", "khoảng từ hai đến năm"),
+        ("[1,5;2,5]", "đoạn từ một phẩy năm đến hai phẩy năm"),
+        ("√2,5", "căn bậc hai của hai phẩy năm, hết căn"),
+    ] {
+        assert_eq!(verbalize_math(formula).unwrap(), expected, "{formula}");
+    }
+}
+
+#[test]
+fn currency_and_formulas_can_share_a_sentence() {
+    for text in ["Giá $50", "Giá $50 và $60", "Giá $ 50", r"Giá \$50"] {
+        assert_eq!(normalize_math_text(text).unwrap(), text);
+    }
+    assert_eq!(
+        normalize_math_text("Giá $50 và $x = 2,5$ hoặc $60").unwrap(),
+        "Giá $50 và  ích bằng hai phẩy năm  hoặc $60"
+    );
+    assert_eq!(
+        normalize_math_text("$2x$ và $50").unwrap(),
+        " hai ích  và $50"
+    );
+    assert!(normalize_math_text("Giá $50 và $x+$").is_err());
+    assert!(normalize_math_text("$$50").is_err());
+}
+
+#[test]
+fn factorials_and_variable_names() {
+    assert_eq!(
+        normalize_math_text("<math>n!</math>").unwrap().trim(),
+        "nờ giai thừa"
+    );
+    assert_eq!(verbalize_math("5!").unwrap(), "năm giai thừa");
+    assert_eq!(
+        verbalize_math("(n+1)!").unwrap(),
+        "mở ngoặc nờ cộng một đóng ngoặc giai thừa"
+    );
+    assert_eq!(verbalize_math("r").unwrap(), "rờ");
+    assert!(verbalize_math("!").is_err());
 }

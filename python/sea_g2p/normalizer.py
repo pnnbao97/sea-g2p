@@ -98,7 +98,7 @@ class Normalizer:
             return self._rs_lang.normalize_th(text)
         if self.lang == "id":
             return self._rs_lang.normalize_id(text)
-        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm, math_mode)
+        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm, math_mode=math_mode)
 
     def normalize_batch(self, texts: list[str], punc_norm: bool = False, *, math_mode: bool = False) -> list[str]:
         """Normalize multiple texts in parallel using Rust's Rayon."""
@@ -111,7 +111,7 @@ class Normalizer:
         if self.lang == "id":
             return self._rs_lang.normalize_id_batch(texts)
         return self._rs_normalizer.normalize_batch(
-            [self._apply_overrides(t) for t in texts], punc_norm, math_mode)
+            [self._apply_overrides(t) for t in texts], punc_norm, math_mode=math_mode)
 
     def audit(self, text: str) -> list[str]:
         """Report characters that normalization would drop without speaking them.

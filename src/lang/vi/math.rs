@@ -30,8 +30,7 @@ fn letter(token: &str) -> Option<&'static str> {
     Some(
         [
             "a", "bê", "xê", "dê", "e", "ép", "giê", "hát", "i", "giây", "ca", "e lờ", "em mờ",
-            "en nờ", "o", "pê", "quy", "e rờ", "ét", "tê", "u", "vê", "vê kép", "ích", "i dài",
-            "giét",
+            "nờ", "o", "pê", "quy", "rờ", "ét", "tê", "u", "vê", "vê kép", "ích", "i dài", "giét",
         ][(c.to_ascii_lowercase() as u8 - b'a') as usize],
     )
 }
@@ -107,16 +106,17 @@ fn function(token: &str) -> Option<&'static str> {
     })
 }
 fn number(token: &str) -> String {
-    if let Some((whole, fractional)) = token.split_once('.') {
+    if let Some((whole, fractional)) = token.split_once(['.', ',']) {
         format!("{} phẩy {}", n2w(whole), n2w_decimal(fractional))
     } else {
         n2w(token)
     }
 }
 static RADICAL: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"([√∛])([A-Za-z]+|[0-9]+(?:\.[0-9]+)?)").unwrap());
+    Lazy::new(|| Regex::new(r"([√∛])([A-Za-z]+|[0-9]+(?:[.,][0-9]+)?)").unwrap());
+static AMBIGUOUS_COMMAS: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9],[0-9]+,[0-9]").unwrap());
 static TOKEN: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"\\[A-Za-z]+|\\[,;! ]|[0-9]+(?:\.[0-9]+)?|[^\s]").unwrap());
+    Lazy::new(|| Regex::new(r"\\[A-Za-z]+|\\[,;! ]|[0-9]+(?:[.,][0-9]+)?|[^\s]").unwrap());
 struct Parser {
     tokens: Vec<String>,
     pos: usize,
@@ -126,6 +126,9 @@ impl Parser {
     fn new(expression: &str) -> Result<Self> {
         if expression.trim().is_empty() || expression.chars().count() > 4096 {
             return Err(error("Math expressions must contain 1–4096 characters"));
+        }
+        if AMBIGUOUS_COMMAS.is_match(expression) {
+            return Err(error("Use a semicolon between decimal endpoints"));
         }
         let expression = RADICAL.replace_all(expression, |c: &regex::Captures<'_>| {
             format!(
@@ -270,6 +273,10 @@ impl Parser {
                 base.push_str(&format!(" mũ {value}"));
             }
         }
+        if self.peek() == Some("!") {
+            self.take()?;
+            base.push_str(" giai thừa");
+        }
         Ok(base)
     }
     fn atom(&mut self) -> Result<String> {
@@ -379,10 +386,19 @@ impl Parser {
             _ => "]",
         };
         if opening != "{" {
-            let left = self.expression(&[",", ")", "]"], false)?;
-            if self.peek() == Some(",") {
+            // Preserve compact intervals like [0,2) and (0,2], but read (0,2) as a decimal.
+            let i = self.pos + usize::from(matches!(self.peek(), Some("+" | "-")));
+            let end = self.tokens.get(i + 1).map(String::as_str);
+            if end == Some("]") || (opening == "[" && end == Some(")")) {
+                if let Some((a, b)) = self.tokens[i].split_once(',') {
+                    let endpoints = [a.to_owned(), ";".to_owned(), b.to_owned()];
+                    self.tokens.splice(i..=i, endpoints);
+                }
+            }
+            let left = self.expression(&[",", ";", ")", "]"], false)?;
+            if matches!(self.peek(), Some("," | ";")) {
                 self.take()?;
-                let right = self.expression(&[")", "]", ","], false)?;
+                let right = self.expression(&[")", "]", ",", ";"], false)?;
                 let end = self.take()?;
                 return Ok(match (opening, end.as_str()) {
                     ("[", "]") => format!("đoạn từ {left} đến {right}"),
@@ -483,10 +499,26 @@ pub fn normalize_math_text(text: &str) -> Result<String> {
             break;
         };
         let start = index + open.len();
-        let stop = rest[start..]
-            .find(close)
-            .ok_or_else(|| error(&format!("Unclosed math delimiter: {open:?}")))?
-            + start;
+        let body = &rest[start..];
+        let stop = body.find(close);
+        if open == "$" {
+            let valid_close = stop.is_some_and(|i| {
+                !body[..i].ends_with(char::is_whitespace)
+                    && !body[i + 1..].starts_with(|c: char| c.is_ascii_digit())
+            });
+            if body.starts_with(char::is_whitespace)
+                || (!valid_close && body.starts_with(|c: char| c.is_ascii_digit()))
+            {
+                result.push_str(&rest[..start]);
+                pos += start;
+                continue;
+            }
+            if !valid_close {
+                return Err(error("Unclosed math delimiter: $"));
+            }
+        }
+        let stop =
+            stop.ok_or_else(|| error(&format!("Unclosed math delimiter: {open:?}")))? + start;
         result.push_str(&rest[..index]);
         result.push(' ');
         result.push_str(&verbalize_math(&rest[start..stop])?);

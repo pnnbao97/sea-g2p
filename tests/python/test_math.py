@@ -46,3 +46,21 @@ def test_plain_prose_and_emotion_tags_are_untouched_by_span_reader():
     assert norm.normalize(text, math_mode=True) == norm.normalize(text)
     assert norm.normalize("$x^2$") == norm.normalize("$x^2$", math_mode=False)
     assert norm.normalize(["$12x$"], math_mode=True) == norm.normalize_batch(["$12x$"], math_mode=True)
+
+
+def test_review_examples_with_prefer_vi():
+    pipeline = SEAPipeline(lang="vi")
+    marked = ["Giá $50 và $60", "Giá $50 và $x = 2,5$.", "<math>n!</math>"]
+    spoken = ["Giá $50 và $60", "Giá $50 và ích bằng hai phẩy năm.", "nờ giai thừa"]
+    assert pipeline.run(marked, prefer_vi=True, math_mode=True) == pipeline.run(spoken, prefer_vi=True)
+    assert pipeline.run("Giá $50", math_mode=True) == pipeline.run("Giá $50")
+
+
+def test_math_mode_is_keyword_only():
+    with pytest.raises(TypeError):
+        SEAPipeline(lang="vi").run("$x$", False, True)
+    for norm in [Normalizer(), RustNormalizer()]:
+        with pytest.raises(TypeError):
+            norm.normalize("$x$", False, True)
+        with pytest.raises(TypeError):
+            norm.normalize_batch(["$x$"], False, True)

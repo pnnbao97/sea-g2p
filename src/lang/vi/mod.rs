@@ -1213,7 +1213,7 @@ impl Normalizer {
         Self::new(lang, dict_path)
     }
 
-    #[pyo3(name = "normalize", signature = (text, punc_norm=false, math_mode=false))]
+    #[pyo3(name = "normalize", signature = (text, punc_norm=false, *, math_mode=false))]
     fn py_normalize(&self, text: &str, punc_norm: bool, math_mode: bool) -> PyResult<String> {
         if math_mode {
             self.normalize_with_math(text, punc_norm).map_err(|e| crate::MathTextError::new_err(e.to_string()))
@@ -1225,7 +1225,7 @@ impl Normalizer {
         self.audit(text)
     }
 
-    #[pyo3(name = "normalize_batch", signature = (texts, punc_norm=false, math_mode=false))]
+    #[pyo3(name = "normalize_batch", signature = (texts, punc_norm=false, *, math_mode=false))]
     fn py_normalize_batch(&self, py: Python<'_>, texts: Vec<String>, punc_norm: bool, math_mode: bool) -> PyResult<Vec<String>> {
         py.allow_threads(|| {
             if math_mode {
