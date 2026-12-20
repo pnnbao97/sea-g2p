@@ -57,3 +57,21 @@ def test_empty_overrides_change_nothing():
 def test_invalid_overrides_are_rejected(kwargs, exc):
     with pytest.raises(exc):
         Normalizer(**kwargs)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("$x^2$ và x", "ích bình phương và ẩn số"),
+    ("$$x$$ và x", "ích và ẩn số"),
+    (r"\(x\), \[x\] và x", "ích, ích và ẩn số"),
+    ("Giá $50, còn $x = 2$", "giá năm mươi <en>u s d</en>, còn ích bằng hai"),
+    ("x giá $50 và x giá $60", "ẩn số giá năm mươi <en>u s d</en> và ẩn số giá sáu mươi <en>u s d</en>"),
+])
+def test_override_leaves_formulas_alone_in_math_mode(text, expected):
+    n = Normalizer(overrides={"x": "ẩn số"})
+    assert n.normalize(text, math_mode=True) == expected
+    assert n.normalize([text], math_mode=True) == [expected]
+
+
+def test_dollar_text_is_prose_without_math_mode():
+    n = Normalizer(overrides={"BTC": "bitcoin"})
+    assert "bitcoin" in n.normalize("$5 BTC, $6")

@@ -414,15 +414,19 @@ impl Parser {
             _ => "]",
         };
         if opening != "{" {
-            // The opening delimiter was just consumed. A membership operator
-            // disambiguates x ∈ (0,1) from a standalone decimal like (0,1).
-            let membership = matches!(
-                self.tokens[..self.pos - 1].last().map(String::as_str),
-                Some(r"\in" | r"\notin")
-            );
+            // The opening delimiter was just consumed. A set operator on either
+            // side disambiguates x ∈ (0,1) and (0,1) ∪ (2,3) from a standalone
+            // decimal like (0,1).
             let i = self.pos + usize::from(matches!(self.peek(), Some("+" | "-")));
             let end = self.tokens.get(i + 1).map(String::as_str);
-            if end == Some("]") || ((opening == "[" || membership) && end == Some(")")) {
+            let is_set = matches!(
+                self.tokens[..self.pos - 1].last().map(String::as_str),
+                Some(r"\in" | r"\notin" | r"\cup" | r"\cap")
+            ) || matches!(
+                self.tokens.get(i + 2).map(String::as_str),
+                Some(r"\cup" | r"\cap")
+            );
+            if end == Some("]") || ((opening == "[" || is_set) && end == Some(")")) {
                 if let Some((a, b)) = self.tokens[i].split_once(',') {
                     let endpoints = [a.to_owned(), ";".to_owned(), b.to_owned()];
                     self.tokens.splice(i..=i, endpoints);
