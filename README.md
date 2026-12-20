@@ -127,6 +127,23 @@ print(phonemes)
 #['zˈaːɜ kˈo4 fˈiɛɜw t̪ˈaŋ t̪ˌy2 xˌoŋ tʃˈəɜm xˌoŋ xˌoŋ xˌoŋ xˌoŋ bˈoɜn lˈam jˈuː ˈɛs dˈiː lˈen mˈo6t̪ ŋˈi2n hˈaːj tʃˈam bˈaː mˈyəj bˈoɜn fˈəɪ4 nˈam sˈaɜw bˈa4j t̪ˈaːɜm jˈuː ˈɛs dˈiː tʃˈɔŋ bˈaː tʃˈəɜm nˈam ɲˈən mˈyə2j mˈu5 sˈaɜw zˈaːw zˈi6c.', 'hˈa5j ɣˈy4j ˈiːmeɪl ɗˌeɜn səpˈɔːɹt ˈaː kˈɔ2ŋ ɛɡzˈæmpəl tʃˈəɜm kˈɔm.']
 ```
 
+### Custom readings
+
+Some abbreviations depend on the domain: `BTC` is "ban tổ chức" in an official
+letter and "bitcoin" in a market report. Pass `overrides` to choose (Vietnamese
+only, Python only):
+
+```python
+pipeline = SEAPipeline(lang="vi", overrides={
+    "BTC": "bitcoin",
+    "TMCP": "thương mại cổ phần",
+    "50k": "năm mươi nghìn",
+})
+```
+
+Keys are case-sensitive and match whole tokens, so `BTC` does not touch
+`TT-BTC` or `btc.com`. `Normalizer` takes the same argument.
+
 ## Using it from C / C++
 
 A host that is not Python — a C++ TTS runtime, a mobile app, a game engine — can

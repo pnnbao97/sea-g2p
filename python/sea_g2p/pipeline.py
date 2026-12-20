@@ -2,11 +2,14 @@ from .normalizer import Normalizer
 from .g2p import G2P
 
 class SEAPipeline:
-    """Normalization followed by phonemization, for ``lang`` in ("vi", "th", "id")."""
+    """Normalization followed by phonemization, for ``lang`` in ("vi", "th", "id").
 
-    def __init__(self, lang="vi"):
+    ``overrides`` is passed to :class:`Normalizer` (Vietnamese only).
+    """
+
+    def __init__(self, lang="vi", overrides=None):
         self.lang = lang
-        self.normalizer = Normalizer(lang=lang)
+        self.normalizer = Normalizer(lang=lang, overrides=overrides)
         self.g2p = G2P(lang=lang)
     
     def run(self, text: str | list[str], punc_norm: bool = False) -> str | list[str]:
