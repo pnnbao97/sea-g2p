@@ -38,6 +38,9 @@ jobs:
       run: |
         uvx --no-build maturin==1.16.0 develop --release --locked --uv
 
+    - name: Generate Vietnamese audit corpora
+      run: uv run --no-sync --no-build --frozen python scripts/generate_audit_corpora.py
+
     - name: Run tests
       run: |
         uv run --frozen --no-sync --no-build pytest

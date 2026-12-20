@@ -75,10 +75,14 @@ class Normalizer:
             unicodedata.normalize("NFC", text),
         )
 
-    def normalize(self, text: str | list[str], punc_norm: bool = False) -> str | list[str]:
+    def normalize(self, text: str | list[str], punc_norm: bool = False, *, math_mode: bool = False) -> str | list[str]:
         """
         Normalize text or a list of texts using the Rust core.
         If a list is provided, normalization is done in parallel using Rayon.
+
+        ``math_mode=True`` reads explicitly marked Vietnamese formulas before
+        Markdown stripping and normal normalization. Unsupported formulas raise
+        ``MathTextError``; the default path is unchanged.
 
         If ``punc_norm`` is True, the trailing punctuation is normalized after
         normalization: a sentence is forced to end with a single ".". A short
@@ -86,16 +90,20 @@ class Normalizer:
         existing trailing punctuation; a longer sentence only gets a "."
         appended when it does not already end with one of , . ! ?
         """
+        if math_mode and self.lang != "vi":
+            raise ValueError("math_mode is supported only for Vietnamese")
         if isinstance(text, list):
-            return self.normalize_batch(text, punc_norm=punc_norm)
+            return self.normalize_batch(text, punc_norm=punc_norm, math_mode=math_mode)
         if self.lang == "th":
             return self._rs_lang.normalize_th(text)
         if self.lang == "id":
             return self._rs_lang.normalize_id(text)
-        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm)
+        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm, math_mode=math_mode)
 
-    def normalize_batch(self, texts: list[str], punc_norm: bool = False) -> list[str]:
+    def normalize_batch(self, texts: list[str], punc_norm: bool = False, *, math_mode: bool = False) -> list[str]:
         """Normalize multiple texts in parallel using Rust's Rayon."""
+        if math_mode and self.lang != "vi":
+            raise ValueError("math_mode is supported only for Vietnamese")
         if not texts:
             return []
         if self.lang == "th":
@@ -103,7 +111,7 @@ class Normalizer:
         if self.lang == "id":
             return self._rs_lang.normalize_id_batch(texts)
         return self._rs_normalizer.normalize_batch(
-            [self._apply_overrides(t) for t in texts], punc_norm)
+            [self._apply_overrides(t) for t in texts], punc_norm, math_mode=math_mode)
 
     def audit(self, text: str) -> list[str]:
         """Report characters that normalization would drop without speaking them.

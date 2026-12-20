@@ -52,3 +52,18 @@ after editing Rust the suite keeps testing the previous build and keeps
 passing. Re-run `uv sync` (or copy `target/release/sea_g2p_rs.dll` over the
 `.pyd`) before trusting a green run. CI is immune: it starts from a clean
 checkout, so `uv sync` always builds fresh.
+
+## Optional Vietnamese audit corpora
+
+To include the three corpus-coverage checks rather than skip missing dumps,
+rebuild the extension, generate the inputs, then run the complete suite:
+
+```
+python scripts/generate_audit_corpora.py
+python -m pytest -rs
+```
+
+The generator uses the checked-in normalization regression cases and strict math
+examples. It writes `test_output_num.md`, `test_output_math.md`, and
+`test_output_mix.md` at the repository root. These generated dumps are ignored
+by Git. Each corpus check requires at least one numbered input row.
