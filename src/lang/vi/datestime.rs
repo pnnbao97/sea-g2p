@@ -246,16 +246,31 @@ pub fn normalize_date(text: &str) -> String {
         }
     }).to_string();
 
-    result = RE_MONTH_YEAR.replace_all(&result, |caps: &Captures| {
+    let month_year_text = result.as_str();
+    result = RE_MONTH_YEAR.replace_all(month_year_text, |caps: &Captures| {
+        let whole = caps.get(0).unwrap();
         let month_str = caps.get(1).unwrap().as_str();
+        let separator = caps.get(2).unwrap().as_str();
         let year_str = caps.get(3).unwrap().as_str();
         let m = month_str.parse::<i32>().unwrap_or(0);
         let y = year_str.parse::<i32>().unwrap_or(0);
-        if m >= 1 && m <= 12 && y <= 2500 {
+        // A bare dotted month/year is also a four-place decimal. Keep recent
+        // dotted dates, but let out-of-window values fall through to number
+        // normalization. Explicit "tháng" and slash/dash dates keep their
+        // existing year handling, including dates before 1900.
+        let ambiguous_dot = separator == "." && !(1900..=2100).contains(&y);
+        let explicit_month = ambiguous_dot
+            && month_year_text[..whole.start()]
+                .split_whitespace()
+                .rev()
+                .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()))
+                .find(|w| !w.is_empty())
+                .is_some_and(|w| w.to_lowercase() == "tháng");
+        if (1..=12).contains(&m) && y <= 2500 && (!ambiguous_dot || explicit_month) {
             let m_val = if m == 4 { "tư".to_string() } else { n2w(&m.to_string()) };
             format!("tháng {} năm {}", m_val, n2w(&y.to_string()))
         } else {
-            caps.get(0).unwrap().as_str().to_string()
+            whole.as_str().to_string()
         }
     }).to_string();
 
