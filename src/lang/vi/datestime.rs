@@ -29,7 +29,7 @@
 //! both words. Getting this wrong deletes a word from the sentence with nothing
 //! audible to signal the loss — see `tests/test_invariants.py`.
 
-use fancy_regex::{Regex, Captures};
+use fancy_regex::{Regex as FRegex, Captures};
 use once_cell::sync::Lazy;
 use crate::lang::vi::num2vi::{n2w, n2w_decimal};
 use crate::lang::vi::resources::{DATE_KEYWORDS, DATE_LEAD_WORDS, MATH_KEYWORDS};
@@ -38,58 +38,58 @@ const DAY_IN_MONTH: [i32; 12] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const DATE_SEP: &str = r"(\/|-|\.)";
 const SHORT_DATE_SEP: &str = r"(\/|-)";
 
-static RE_FULL_DATE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1, DATE_SEP, 1)).unwrap()
+static RE_FULL_DATE: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1, DATE_SEP, 1)).unwrap()
 });
 
-static RE_YYYY_MM_DD: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{4})-(\d{2})-(\d{2})(?!\d|[.,]\d)").unwrap()
+static RE_YYYY_MM_DD: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{4})-(\d{2})-(\d{2})(?!\d|[.,]\d)").unwrap()
 });
 
-static RE_ISO_FIX: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(\d{2})T(\d{2})|(\d{2})Z\b").unwrap()
+static RE_ISO_FIX: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(\d{2})T(\d{2})|(\d{2})Z\b").unwrap()
 });
 
 
-static RE_DAY_MONTH: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}})(?!\d|[.,]\d)", SHORT_DATE_SEP, 1)).unwrap()
+static RE_DAY_MONTH: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}})(?!\d|[.,]\d)", SHORT_DATE_SEP, 1)).unwrap()
 });
 
-static RE_MONTH_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1)).unwrap()
+static RE_MONTH_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1)).unwrap()
 });
 
-static RE_PERIOD_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b([a-zA-Z]\d*)/(\d{4})\b").unwrap()
+static RE_PERIOD_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b([a-zA-Z]\d*)/(\d{4})\b").unwrap()
 });
 
 // "quý 1/2025" -> "quý một năm hai nghìn…". Runs before RE_MONTH_YEAR, which
 // would otherwise read "1/2025" as a month and year. Roman quarters are matched
 // here too ("quý III/2027") because the general Roman-numeral pass comes after
 // the date stage and so arrives too late.
-static RE_QUY_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(quý)\s+(\d{1,2}|IV|III|II|I)\s*/\s*(\d{4})\b").unwrap()
+static RE_QUY_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(quý)\s+(\d{1,2}|IV|III|II|I)\s*/\s*(\d{4})\b").unwrap()
 });
 
 // Full time like 10:30:15 or 10g30p15s
-static RE_FULL_TIME: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(\d+)(g|:|h)(\d{1,2})(p|:|m)(\d{1,2})(?:\s*(giây|s|g))?\b").unwrap()
+static RE_FULL_TIME: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(\d+)(g|:|h)(\d{1,2})(p|:|m)(\d{1,2})(?:\s*(giây|s|g))?\b").unwrap()
 });
 
 // Plain clock times: 10:30, 14h30, "10:20 phút".
 // Captured groups: 1:hour, 2:separator, 3:minute, 4:suffix (optional)
-static RE_TIME: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?ix)
+static RE_TIME: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?ix)
         \b(\d+)(g|h|:)(\d{1,2})(?:\s*(phút|p|m|giây|s|g))?\b(?![.,]\d)
     ").unwrap()
 });
 
-static RE_HOUR_CONTEXT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(\d+)g\s*(sáng|trưa|chiều|tối|khuya)\b").unwrap()
+static RE_HOUR_CONTEXT: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(\d+)g\s*(sáng|trưa|chiều|tối|khuya)\b").unwrap()
 });
 
-static RE_LUC_HOUR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\blúc\s*(\d+)g\b").unwrap()
+static RE_LUC_HOUR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\blúc\s*(\d+)g\b").unwrap()
 });
 
 // Date expansion can produce "ngày ngày …" when the author already wrote the
@@ -103,7 +103,7 @@ pub static NUM_WORDS: Lazy<std::collections::HashSet<&'static str>> = Lazy::new(
         .into_iter().collect()
 });
 
-fn dedup_lead(text: &str, re: &Regex, keep: &str) -> String {
+fn dedup_lead(text: &str, re: &FRegex, keep: &str) -> String {
     re.replace_all(text, |caps: &Captures| {
         let next = caps.get(1).unwrap().as_str();
         if NUM_WORDS.contains(next.to_lowercase().as_str()) {
@@ -115,30 +115,30 @@ fn dedup_lead(text: &str, re: &Regex, keep: &str) -> String {
 }
 
 // "từ 1/8 đến hết 31/8", "ngày 20/11 - 25/11": the whole span is a date range.
-static RE_DATE_RANGE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
+static RE_DATE_RANGE: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
 });
 
-static RE_REDUNDANT_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bngày\s+ngày\s+(\S+)").unwrap()
+static RE_REDUNDANT_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bngày\s+ngày\s+(\S+)").unwrap()
 });
 
-static RE_REDUNDANT_THANG: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\btháng\s+tháng\s+(\S+)").unwrap()
+static RE_REDUNDANT_THANG: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\btháng\s+tháng\s+(\S+)").unwrap()
 });
 
-static RE_REDUNDANT_NAM: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bnăm\s+năm\s+(\S+)").unwrap()
+static RE_REDUNDANT_NAM: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bnăm\s+năm\s+(\S+)").unwrap()
 });
 
 // Same principle as dedup_lead: drop "ngày" only when the date pass inserted it,
 // i.e. when a number follows. "Hôm ngày lễ" and "mùng ngày rằm" must survive.
-static RE_REDUNDANT_HOM_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bhôm\s+ngày\s+(\S+)").unwrap()
+static RE_REDUNDANT_HOM_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bhôm\s+ngày\s+(\S+)").unwrap()
 });
 
-static RE_REDUNDANT_MUNG_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(mùng|mồng)\s+ngày\s+(\S+)").unwrap()
+static RE_REDUNDANT_MUNG_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(mùng|mồng)\s+ngày\s+(\S+)").unwrap()
 });
 
 fn is_valid_date(day: &str, month: &str) -> bool {

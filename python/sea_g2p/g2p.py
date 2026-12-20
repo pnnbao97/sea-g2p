@@ -29,10 +29,10 @@ class G2P:
         if lang not in SUPPORTED_LANGS:
             raise ValueError(f"lang must be one of {SUPPORTED_LANGS}, got {lang!r}")
         self.lang = lang
-        db_path = os.path.join(os.path.dirname(__file__), "sea_g2p.bin")
+        dict_path = db_path or os.path.join(os.path.dirname(__file__), "sea_g2p.bin")
 
-        self._rust_engine = _RustG2P(db_path)
-        logger.debug(f"Initialized Rust G2P engine with {db_path}")
+        self._rust_engine = _RustG2P(dict_path)
+        logger.debug(f"Initialized Rust G2P engine with {dict_path}")
 
     def convert(self, text: str | list[str], punc_norm: bool = False, *, prefer_vi: bool = False, **kwargs) -> str | list[str]:
         """
