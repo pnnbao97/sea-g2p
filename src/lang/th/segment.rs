@@ -39,7 +39,7 @@ pub fn is_thai(c: char) -> bool {
 }
 
 static RE_SARA_AM_TONE: Lazy<Regex> = Lazy::new(|| Regex::new(r"\u{0E4D}([\u{0E48}\u{0E49}\u{0E4A}\u{0E4B}])\u{0E32}").unwrap());
-static RE_TONE_AFTER_AA: Lazy<Regex> = Lazy::new(|| Regex::new(r"([\u{0E32}\u{0E33}])([\u{0E48}\u{0E49}\u{0E4A}\u{0E4B}])").unwrap());
+static RE_TONE_AFTER_AA: Lazy<Regex> = Lazy::new(|| Regex::new(r"(\u{0E32}|\u{0E33})([\u{0E48}\u{0E49}\u{0E4A}\u{0E4B}])").unwrap());
 static RE_TONE_BEFORE_VOWEL: Lazy<Regex> = Lazy::new(|| Regex::new(r"([\u{0E48}\u{0E49}\u{0E4A}\u{0E4B}])([\u{0E34}\u{0E35}\u{0E36}\u{0E37}\u{0E31}\u{0E38}\u{0E39}\u{0E47}])").unwrap());
 
 /// Fold spelling quirks found in real wiki, news and web corpora.
