@@ -134,10 +134,10 @@ def _segment_thai_run(s, trie):
 _RUN_RE = re.compile(r"[ก-๎]+|[^ก-๎]+")
 
 
-_SARA_AM_TONE = re.compile("ํ([่้๊๋])า")
-_TONE_AFTER_AA = re.compile("([าำ])([่้๊๋])")
-_TONE_BEFORE_VOWEL = re.compile("([่้๊๋])([ิีึืัุู็])")
-_ORPHAN_MARKS = re.compile("(?:^|(?<=[^ก-๎]))[ะัาำิีึืุู็่้๊๋์ํ๎]+")
+_SARA_AM_TONE = re.compile(r"\u0e4d([\u0e48\u0e49\u0e4a\u0e4b])\u0e32")
+_TONE_AFTER_AA = re.compile(r"([\u0e32\u0e33])([\u0e48\u0e49\u0e4a\u0e4b])")
+_TONE_BEFORE_VOWEL = re.compile(r"([\u0e48\u0e49\u0e4a\u0e4b])([\u0e34\u0e35\u0e36\u0e37\u0e31\u0e38\u0e39\u0e47])")
+_ORPHAN_MARKS = re.compile(r"(?:^|(?<=[^\u0e01-\u0e4e]))[\u0e30\u0e31\u0e32\u0e33\u0e34\u0e35\u0e36\u0e37\u0e38\u0e39\u0e47\u0e48\u0e49\u0e4a\u0e4b\u0e4c\u0e4d\u0e4e]+")
 
 
 def normalize_thai(text):

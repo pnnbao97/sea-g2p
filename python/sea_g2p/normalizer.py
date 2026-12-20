@@ -1,8 +1,35 @@
 import os
+import re
+import unicodedata
+from collections.abc import Mapping
 from .sea_g2p_rs import Normalizer as NormalizerRS
 from .sea_g2p_rs import G2P as _RustG2P
 
 SUPPORTED_LANGS = ("vi", "th", "id")
+
+# Regions an override must not rewrite: the caller already chose the reading.
+_MARKED = r"<en>.*?</en>|<math>.*?</math>"
+
+
+def _compile_overrides(overrides: Mapping[str, str]) -> tuple[re.Pattern, dict[str, str]]:
+    table = {}
+    for key, value in overrides.items():
+        if not isinstance(key, str) or not isinstance(value, str):
+            raise TypeError("overrides must map str to str")
+        key = unicodedata.normalize("NFC", key).strip()
+        if not key:
+            raise ValueError("an override key must not be empty")
+        table[key] = value
+    # Longest first, so "TT-BTC" wins over "BTC" whatever the dict order.
+    keys = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
+    # Whole tokens only. A hyphen, dot or @ that joins the key to another word
+    # makes it part of a longer token ("TT-BTC", "btc.com"), which needs a key
+    # of its own.
+    pattern = re.compile(
+        rf"(?P<marked>{_MARKED})|(?<!\w)(?<!\w[-.@])(?:{keys})(?!\w)(?![-.@]\w)",
+        re.DOTALL,
+    )
+    return pattern, table
 
 
 class Normalizer:
@@ -14,12 +41,21 @@ class Normalizer:
     English code-switching), ``"th"`` for Thai (8 stages, Thai digits,
     Buddhist-era dates), ``"id"`` for Indonesian (6 stages, rupiah, the
     period-for-thousands convention, chat contractions).
+
+    ``overrides`` (Vietnamese only) maps a token to the text to read in its
+    place, for readings that depend on the domain: ``{"BTC": "bitcoin"}``.
+    Keys are case-sensitive and match whole tokens; the replacement is
+    normalized like any other text. Text inside ``<en>`` and ``<math>`` is
+    left alone.
     """
 
-    def __init__(self, lang: str = "vi") -> None:
+    def __init__(self, lang: str = "vi", overrides: Mapping[str, str] | None = None) -> None:
         if lang not in SUPPORTED_LANGS:
             raise ValueError(f"lang must be one of {SUPPORTED_LANGS}, got {lang!r}")
+        if overrides and lang != "vi":
+            raise ValueError("overrides are supported only for Vietnamese")
         self.lang = lang
+        self._overrides = _compile_overrides(overrides) if overrides else None
         # Phoneme dictionary, used to look words up when reading paths, URLs and
         # emails inside Vietnamese sentences.
         db_path = os.path.join(os.path.dirname(__file__), "sea_g2p.bin")
@@ -30,7 +66,16 @@ class Normalizer:
         # owns the dictionary sections those pipelines need.
         self._rs_lang = _RustG2P(db_path) if lang in ("th", "id") else None
     
-    def normalize(self, text: str | list[str], punc_norm: bool = False, math_mode: bool = False) -> str | list[str]:
+    def _apply_overrides(self, text: str) -> str:
+        if self._overrides is None:
+            return text
+        pattern, table = self._overrides
+        return pattern.sub(
+            lambda m: m[0] if m["marked"] is not None else table[m[0]],
+            unicodedata.normalize("NFC", text),
+        )
+
+    def normalize(self, text: str | list[str], punc_norm: bool = False, *, math_mode: bool = False) -> str | list[str]:
         """
         Normalize text or a list of texts using the Rust core.
         If a list is provided, normalization is done in parallel using Rayon.
@@ -53,9 +98,9 @@ class Normalizer:
             return self._rs_lang.normalize_th(text)
         if self.lang == "id":
             return self._rs_lang.normalize_id(text)
-        return self._rs_normalizer.normalize(text, punc_norm, math_mode)
+        return self._rs_normalizer.normalize(self._apply_overrides(text), punc_norm, math_mode)
 
-    def normalize_batch(self, texts: list[str], punc_norm: bool = False, math_mode: bool = False) -> list[str]:
+    def normalize_batch(self, texts: list[str], punc_norm: bool = False, *, math_mode: bool = False) -> list[str]:
         """Normalize multiple texts in parallel using Rust's Rayon."""
         if math_mode and self.lang != "vi":
             raise ValueError("math_mode is supported only for Vietnamese")
@@ -65,7 +110,8 @@ class Normalizer:
             return self._rs_lang.normalize_th_batch(texts)
         if self.lang == "id":
             return self._rs_lang.normalize_id_batch(texts)
-        return self._rs_normalizer.normalize_batch(texts, punc_norm, math_mode)
+        return self._rs_normalizer.normalize_batch(
+            [self._apply_overrides(t) for t in texts], punc_norm, math_mode)
 
     def audit(self, text: str) -> list[str]:
         """Report characters that normalization would drop without speaking them.
@@ -89,4 +135,4 @@ class Normalizer:
             return self._rs_lang.audit_th(text)
         if self.lang == "id":
             return self._rs_lang.audit_id(text)
-        return self._rs_normalizer.audit(text)
+        return self._rs_normalizer.audit(self._apply_overrides(text))

@@ -29,7 +29,7 @@
 //! both words. Getting this wrong deletes a word from the sentence with nothing
 //! audible to signal the loss — see `tests/test_invariants.py`.
 
-use fancy_regex::{Regex, Captures};
+use fancy_regex::{Regex as FRegex, Captures};
 use once_cell::sync::Lazy;
 use crate::lang::vi::num2vi::{n2w, n2w_decimal};
 use crate::lang::vi::resources::{DATE_KEYWORDS, DATE_LEAD_WORDS, MATH_KEYWORDS};
@@ -38,58 +38,58 @@ const DAY_IN_MONTH: [i32; 12] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const DATE_SEP: &str = r"(\/|-|\.)";
 const SHORT_DATE_SEP: &str = r"(\/|-)";
 
-static RE_FULL_DATE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1, DATE_SEP, 1)).unwrap()
+static RE_FULL_DATE: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1, DATE_SEP, 1)).unwrap()
 });
 
-static RE_YYYY_MM_DD: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{4})-(\d{2})-(\d{2})(?!\d|[.,]\d)").unwrap()
+static RE_YYYY_MM_DD: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{4})-(\d{2})-(\d{2})(?!\d|[.,]\d)").unwrap()
 });
 
-static RE_ISO_FIX: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(\d{2})T(\d{2})|(\d{2})Z\b").unwrap()
+static RE_ISO_FIX: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(\d{2})T(\d{2})|(\d{2})Z\b").unwrap()
 });
 
 
-static RE_DAY_MONTH: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}})(?!\d|[.,]\d)", SHORT_DATE_SEP, 1)).unwrap()
+static RE_DAY_MONTH: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{1,2}})(?!\d|[.,]\d)", SHORT_DATE_SEP, 1)).unwrap()
 });
 
-static RE_MONTH_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1)).unwrap()
+static RE_MONTH_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?<![a-zA-Z\d])(?<![a-zA-Z\d][.,])(\d{{1,2}}){}{{{}}}(\d{{4}})(?!\d|[.,]\d)", DATE_SEP, 1)).unwrap()
 });
 
-static RE_PERIOD_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b([a-zA-Z]\d*)/(\d{4})\b").unwrap()
+static RE_PERIOD_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b([a-zA-Z]\d*)/(\d{4})\b").unwrap()
 });
 
 // "quý 1/2025" -> "quý một năm hai nghìn…". Runs before RE_MONTH_YEAR, which
 // would otherwise read "1/2025" as a month and year. Roman quarters are matched
 // here too ("quý III/2027") because the general Roman-numeral pass comes after
 // the date stage and so arrives too late.
-static RE_QUY_YEAR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(quý)\s+(\d{1,2}|IV|III|II|I)\s*/\s*(\d{4})\b").unwrap()
+static RE_QUY_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(quý)\s+(\d{1,2}|IV|III|II|I)\s*/\s*(\d{4})\b").unwrap()
 });
 
 // Full time like 10:30:15 or 10g30p15s
-static RE_FULL_TIME: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(\d+)(g|:|h)(\d{1,2})(p|:|m)(\d{1,2})(?:\s*(giây|s|g))?\b").unwrap()
+static RE_FULL_TIME: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(\d+)(g|:|h)(\d{1,2})(p|:|m)(\d{1,2})(?:\s*(giây|s|g))?\b").unwrap()
 });
 
 // Plain clock times: 10:30, 14h30, "10:20 phút".
 // Captured groups: 1:hour, 2:separator, 3:minute, 4:suffix (optional)
-static RE_TIME: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?ix)
+static RE_TIME: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?ix)
         \b(\d+)(g|h|:)(\d{1,2})(?:\s*(phút|p|m|giây|s|g))?\b(?![.,]\d)
     ").unwrap()
 });
 
-static RE_HOUR_CONTEXT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(\d+)g\s*(sáng|trưa|chiều|tối|khuya)\b").unwrap()
+static RE_HOUR_CONTEXT: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(\d+)g\s*(sáng|trưa|chiều|tối|khuya)\b").unwrap()
 });
 
-static RE_LUC_HOUR: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\blúc\s*(\d+)g\b").unwrap()
+static RE_LUC_HOUR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\blúc\s*(\d+)g\b").unwrap()
 });
 
 // Date expansion can produce "ngày ngày …" when the author already wrote the
@@ -103,7 +103,7 @@ pub static NUM_WORDS: Lazy<std::collections::HashSet<&'static str>> = Lazy::new(
         .into_iter().collect()
 });
 
-fn dedup_lead(text: &str, re: &Regex, keep: &str) -> String {
+fn dedup_lead(text: &str, re: &FRegex, keep: &str) -> String {
     re.replace_all(text, |caps: &Captures| {
         let next = caps.get(1).unwrap().as_str();
         if NUM_WORDS.contains(next.to_lowercase().as_str()) {
@@ -115,30 +115,52 @@ fn dedup_lead(text: &str, re: &Regex, keep: &str) -> String {
 }
 
 // "từ 1/8 đến hết 31/8", "ngày 20/11 - 25/11": the whole span is a date range.
-static RE_DATE_RANGE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
+static RE_DATE_RANGE: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(từ|ngày|hôm)\s+(\d{1,2})/(\d{1,2})\s*(đến hết|đến|tới|-|–)\s*(\d{1,2})/(\d{1,2})\b").unwrap()
 });
 
-static RE_REDUNDANT_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bngày\s+ngày\s+(\S+)").unwrap()
+// A two-digit year ("30.4.75", "1/5/75") is a version or a fraction unless a time
+// word stands right before it. A bare "ngày 1.5" is left as a decimal on purpose:
+// nothing separates it from an amount ("mỗi ngày 1.5 lít").
+static RE_CUED_SHORT_YEAR: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)(?<!\w)(ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya)\s+(\d{1,2})([./])(\d{1,2})\3(\d{2})(?!\w)(?![.,/-]\d)").unwrap()
 });
 
-static RE_REDUNDANT_THANG: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\btháng\s+tháng\s+(\S+)").unwrap()
+fn expand_cued_short_year(text: &str) -> String {
+    RE_CUED_SHORT_YEAR.replace_all(text, |caps: &Captures| {
+        let (cue, day, month) = (&caps[1], &caps[2], &caps[4]);
+        if !is_valid_date(day, month) {
+            return caps[0].to_string();
+        }
+        let int = |s: &str| s.parse::<i32>().unwrap_or(0);
+        // 1930-1999 is far more common in writing than 2030-2099 ("2/9/45").
+        let yy = int(&caps[5]);
+        let year = yy + if yy < 30 { 2000 } else { 1900 };
+        let month = if int(month) == 4 { "tư".to_string() } else { n2w(&int(month).to_string()) };
+        format!("{} ngày {} tháng {} năm {}", cue, n2w(&int(day).to_string()), month, n2w(&year.to_string()))
+    }).into_owned()
+}
+
+static RE_REDUNDANT_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bngày\s+ngày\s+(\S+)").unwrap()
 });
 
-static RE_REDUNDANT_NAM: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bnăm\s+năm\s+(\S+)").unwrap()
+static RE_REDUNDANT_THANG: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\btháng\s+tháng\s+(\S+)").unwrap()
+});
+
+static RE_REDUNDANT_NAM: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bnăm\s+năm\s+(\S+)").unwrap()
 });
 
 // Same principle as dedup_lead: drop "ngày" only when the date pass inserted it,
 // i.e. when a number follows. "Hôm ngày lễ" and "mùng ngày rằm" must survive.
-static RE_REDUNDANT_HOM_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\bhôm\s+ngày\s+(\S+)").unwrap()
+static RE_REDUNDANT_HOM_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\bhôm\s+ngày\s+(\S+)").unwrap()
 });
 
-static RE_REDUNDANT_MUNG_NGAY: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(mùng|mồng)\s+ngày\s+(\S+)").unwrap()
+static RE_REDUNDANT_MUNG_NGAY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(mùng|mồng)\s+ngày\s+(\S+)").unwrap()
 });
 
 fn is_valid_date(day: &str, month: &str) -> bool {
@@ -171,7 +193,7 @@ fn norm_time_part(s: &str) -> &str {
 }
 
 pub fn normalize_date(text: &str) -> String {
-    let mut result = text.to_string();
+    let mut result = expand_cued_short_year(text);
 
     result = RE_QUY_YEAR.replace_all(&result, |caps: &Captures| {
         let q = caps.get(2).unwrap().as_str();
@@ -246,16 +268,31 @@ pub fn normalize_date(text: &str) -> String {
         }
     }).to_string();
 
-    result = RE_MONTH_YEAR.replace_all(&result, |caps: &Captures| {
+    let month_year_text = result.as_str();
+    result = RE_MONTH_YEAR.replace_all(month_year_text, |caps: &Captures| {
+        let whole = caps.get(0).unwrap();
         let month_str = caps.get(1).unwrap().as_str();
+        let separator = caps.get(2).unwrap().as_str();
         let year_str = caps.get(3).unwrap().as_str();
         let m = month_str.parse::<i32>().unwrap_or(0);
         let y = year_str.parse::<i32>().unwrap_or(0);
-        if m >= 1 && m <= 12 && y <= 2500 {
+        // A bare dotted month/year is also a four-place decimal. Keep recent
+        // dotted dates, but let out-of-window values fall through to number
+        // normalization. Explicit "tháng" and slash/dash dates keep their
+        // existing year handling, including dates before 1900.
+        let ambiguous_dot = separator == "." && !(1900..=2100).contains(&y);
+        let explicit_month = ambiguous_dot
+            && month_year_text[..whole.start()]
+                .split_whitespace()
+                .rev()
+                .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()))
+                .find(|w| !w.is_empty())
+                .is_some_and(|w| w.to_lowercase() == "tháng");
+        if (1..=12).contains(&m) && y <= 2500 && (!ambiguous_dot || explicit_month) {
             let m_val = if m == 4 { "tư".to_string() } else { n2w(&m.to_string()) };
             format!("tháng {} năm {}", m_val, n2w(&y.to_string()))
         } else {
-            caps.get(0).unwrap().as_str().to_string()
+            whole.as_str().to_string()
         }
     }).to_string();
 

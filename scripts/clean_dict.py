@@ -114,7 +114,7 @@ def main():
     # chắc chắn là tiếng Anh mà wordlist tần suất có thể thiếu).
     en_words = set()
     for wl in args.wordlist:
-        for line in open(wl, encoding="utf-8", errors="ignore"):
+        for line in open(wl, encoding="utf-8", errors="ignore"):  # NOSONAR - dev tool, path typed by its own user
             w = line.strip().strip("\t").lower()
             if w:
                 en_words.add(w)
@@ -131,7 +131,7 @@ def main():
     # máy ("boát/boạt/boắt"...) nên phải lọc sibling qua từ điển từ thật.
     vi_real = set()
     for wl in args.viwordlist:
-        for line in open(wl, encoding="utf-8", errors="ignore"):
+        for line in open(wl, encoding="utf-8", errors="ignore"):  # NOSONAR - dev tool, path typed by its own user
             for tok in line.strip().lower().replace("-", " ").split():
                 vi_real.add(tok)
     print(f"wordlist VI: {len(vi_real)} âm tiết/từ")
@@ -148,7 +148,7 @@ def main():
     # Tần suất tiếng Việt (chọn "một" thay vì "mót" cho skeleton "mot").
     vi_freq = {}
     if args.vifreq:
-        for line in open(args.vifreq, encoding="utf-8", errors="ignore"):
+        for line in open(args.vifreq, encoding="utf-8", errors="ignore"):  # NOSONAR - dev tool, path typed by its own user
             parts = line.strip().split()
             if len(parts) == 2 and parts[1].isdigit():
                 vi_freq[parts[0].lower()] = int(parts[1])
