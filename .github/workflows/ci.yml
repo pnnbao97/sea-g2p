@@ -32,8 +32,12 @@ jobs:
 
     - name: Install dependencies
       run: |
-        uv sync --all-extras --dev
+        uv sync --locked --no-build --no-install-project --all-extras --dev
+
+    - name: Build the extension
+      run: |
+        uvx --no-build maturin==1.16.0 develop --release --locked --uv
 
     - name: Run tests
       run: |
-        uv run pytest
+        uv run --frozen --no-sync --no-build pytest

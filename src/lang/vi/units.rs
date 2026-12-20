@@ -20,7 +20,7 @@
 //! This stage runs after every sign and numeric cluster is settled, because each
 //! rule keys on the number immediately to its left.
 
-use fancy_regex::{Regex, Captures};
+use fancy_regex::{Regex as FRegex, Captures};
 use once_cell::sync::Lazy;
 use crate::lang::vi::num2vi::{n2w, n2w_decimal};
 use crate::lang::vi::resources::{MEASUREMENT_KEY_VI, CURRENCY_KEY, CURRENCY_SYMBOL_MAP, VI_LETTER_NAMES};
@@ -148,64 +148,64 @@ static UNITS_RE_PATTERN: Lazy<String> = Lazy::new(|| {
 const NUMERIC_P: &str = r"(\d+(?:[.,]\d+)*)";
 const MAGNITUDE_P: &str = r"(?:\s*(tỷ|triệu|nghìn|ngàn))?";
 
-static RE_COMPOUND_UNIT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?i)\b{}?\s*([a-zμµ²³°]+)/([a-zμµ²³°0-9]+)\b", NUMERIC_P)).unwrap()
+static RE_COMPOUND_UNIT: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?i)\b{}?\s*([a-zμµ²³°]+)/([a-zμµ²³°0-9]+)\b", NUMERIC_P)).unwrap()
 });
 
-static RE_UNITS_WITH_NUM: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?i)(?<![a-zA-Z\d.,]){}{}\s*({})\b", NUMERIC_P, MAGNITUDE_P, *UNITS_RE_PATTERN)).unwrap()
+static RE_UNITS_WITH_NUM: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?i)(?<![a-zA-Z\d.,]){}{}\s*({})\b", NUMERIC_P, MAGNITUDE_P, *UNITS_RE_PATTERN)).unwrap()
 });
 
-static RE_STANDALONE_UNIT: Lazy<Regex> = Lazy::new(|| {
+static RE_STANDALONE_UNIT: Lazy<FRegex> = Lazy::new(|| {
     // Units unambiguous enough to read even with no number in front. "mmhg" and
     // "cmh2o" qualify for a reason the others do not: they are not Vietnamese
     // words and not prefixes of one, so "chỉ số mmHg" cannot be anything else.
     let safe = ["km", "cm", "mm", "kg", "mg", "usd", "vnd", "ph", "mmhg", "cmh2o"];
-    Regex::new(&format!(r"(?i)(?<![\d.,])\b({})\b", safe.join("|"))).unwrap()
+    FRegex::new(&format!(r"(?i)(?<![\d.,])\b({})\b", safe.join("|"))).unwrap()
 });
 
-static RE_CURRENCY_PREFIX_SYMBOL: Lazy<Regex> = Lazy::new(|| {
+static RE_CURRENCY_PREFIX_SYMBOL: Lazy<FRegex> = Lazy::new(|| {
     // English magnitude suffixes written flush against the number: "$5M" is
     // millions, "$1.5B" billions, "$99K" thousands. Requiring adjacency plus a
     // word boundary stops the rule eating the first letter of the next word
     // ("₩1000 mỗi…" must not lose its "m").
-    Regex::new(&format!(r"(?i)([$€¥£₩₫])\s*{}{}(?:([MBK])\b)?", NUMERIC_P, MAGNITUDE_P)).unwrap()
+    FRegex::new(&format!(r"(?i)([$€¥£₩₫])\s*{}{}(?:([MBK])\b)?", NUMERIC_P, MAGNITUDE_P)).unwrap()
 });
 
-static RE_CURRENCY_SUFFIX_SYMBOL: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?i){}{}([$€¥£₩₫])", NUMERIC_P, MAGNITUDE_P)).unwrap()
+static RE_CURRENCY_SUFFIX_SYMBOL: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?i){}{}([$€¥£₩₫])", NUMERIC_P, MAGNITUDE_P)).unwrap()
 });
 
-static RE_PERCENTAGE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(&format!(r"(?i){}\s*%", NUMERIC_P)).unwrap()
+static RE_PERCENTAGE: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(&format!(r"(?i){}\s*%", NUMERIC_P)).unwrap()
 });
 
-static RE_ENGLISH_STYLE_NUMBERS: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b").unwrap()
+static RE_ENGLISH_STYLE_NUMBERS: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b").unwrap()
 });
 
-static RE_POWER_OF_TEN: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(\d+(?:[.,]\d+)?)\s*[x*×]\s*10\^([-+]?\d+)\b").unwrap()
+static RE_POWER_OF_TEN: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b(\d+(?:[.,]\d+)?)\s*[x*×]\s*10\^([-+]?\d+)\b").unwrap()
 });
 
-static RE_SCIENTIFIC_NOTATION: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)([-\u2013\u2014])?(\d+(?:[.,]\d+)?e[+-]?\d+)").unwrap()
+static RE_SCIENTIFIC_NOTATION: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)([-\u2013\u2014])?(\d+(?:[.,]\d+)?e[+-]?\d+)").unwrap()
 });
 
 // Vietnamese height notation: "1m75" -> "một mét bảy mươi lăm", "1m8" -> "một
 // mét tám". The 'm' is lowercase-only, with no (?i), so "1M" (one million) is
 // not swallowed. The tail is any two digits, or one digit OTHER than 2 or 3,
 // which leaves "m2" and "m3" to the area and volume units.
-static RE_HEIGHT: Lazy<Regex> = Lazy::new(|| {
+static RE_HEIGHT: Lazy<FRegex> = Lazy::new(|| {
     // The lookahead blocks [.,] only when a digit follows, i.e. a real decimal
     // ("1m75.5"). A sentence-final period ("Cao 1m75.") must still match.
-    Regex::new(r"(?<![\d.,a-zA-Z])(\d{1,2})m(\d{2}|[01456789])(?!\d|[.,]\d)").unwrap()
+    FRegex::new(r"(?<![\d.,a-zA-Z])(\d{1,2})m(\d{2}|[01456789])(?!\d|[.,]\d)").unwrap()
 });
 
 // Vietnamese weight notation: "1kg2" -> "một ki lô gam hai", where the trailing
 // 2 counts hectograms ("lạng").
-static RE_WEIGHT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?<![\d.,a-zA-Z])(\d{1,2})kg(\d{1,2})(?!\d|[.,]\d)").unwrap()
+static RE_WEIGHT: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\d.,a-zA-Z])(\d{1,2})kg(\d{1,2})(?!\d|[.,]\d)").unwrap()
 });
 
 pub fn expand_height_weight(text: &str) -> String {

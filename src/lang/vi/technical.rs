@@ -27,7 +27,7 @@
 //! Dictionary lookup comes first throughout: a token already in the phoneme
 //! dictionary is never split.
 
-use fancy_regex::{Regex, Captures};
+use fancy_regex::{Regex as FRegex, Captures};
 use once_cell::sync::Lazy;
 use std::collections::HashSet;
 use std::sync::OnceLock;
@@ -414,8 +414,8 @@ static RE_TECH_SPLIT: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"([./
 static RE_EMAIL_SPLIT: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"([._\-+])").unwrap());
 static RE_SUB_TOKENS: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"[a-zA-Z]+|\d+").unwrap());
 
-pub static RE_TECHNICAL: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?ix)
+pub static RE_TECHNICAL: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?ix)
     \b(?:https?|ftp)://[\p{L}0-9.\-_~:/?#\[\]@!$&\'()*+,;=]+\b
     |
     \b(?:www\.)[\p{L}0-9.\-_~:/?#\[\]@!$&\'()*+,;=]+\b
@@ -438,12 +438,12 @@ pub static RE_TECHNICAL: Lazy<Regex> = Lazy::new(|| {
     ").unwrap()
 });
 
-pub static RE_EMAIL: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b").unwrap()
+pub static RE_EMAIL: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?i)\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b").unwrap()
 });
 
-pub static RE_SLASH_NUMBER: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?<![a-zA-Z\d,.])(\d+)/(\d+)(?![\d,.])").unwrap()
+pub static RE_SLASH_NUMBER: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![a-zA-Z\d,.])(\d+)/(\d+)(?![\d,.])").unwrap()
 });
 
 static RE_NEG_FRAC: Lazy<regex::Regex> = Lazy::new(|| {
@@ -451,8 +451,8 @@ static RE_NEG_FRAC: Lazy<regex::Regex> = Lazy::new(|| {
 });
 
 // Denominator immediately followed by a letter: 225/45R17, 195/65R15
-static RE_SLASH_ALNUM: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?<![a-zA-Z\d,.])(\d+)/(\d+[a-zA-Z][a-zA-Z0-9]*)").unwrap()
+static RE_SLASH_ALNUM: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![a-zA-Z\d,.])(\d+)/(\d+[a-zA-Z][a-zA-Z0-9]*)").unwrap()
 });
 
 pub fn normalize_technical(text: &str, vi_ctx: bool, en_ctx: bool) -> String {
