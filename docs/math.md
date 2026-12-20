@@ -30,7 +30,9 @@ Supported notation includes ASCII variables, selected Greek names (`alpha`, `bet
 
 `\sin`, `\cos`, `\tan`, `\log` and `\ln` read function arguments; `\log_2 x` reads a base and `\sin^2(x)` reads a function power. Use braces for a multi-digit argument, for example `x^{12}` or `\log_{12} x`. Compound arguments retain audible grouping. Integrals must end in an explicit differential, for example `\int_a^b f(x)\,dx`. Bounded sums/integrals require both bounds. LaTeX presentation spacing and `\left`/`\right` are ignored.
 
-A comma between digits is a decimal separator: `(2,5)` reads as a grouped decimal. Write an open interval as `(2, 5)` or `(2;5)`. Compact intervals with a square bracket, such as `[0,2]`, retain their interval reading. Use a semicolon for decimal endpoints, as in `[1,5;2,5]`.
+A comma between digits is a decimal separator: `(2,5)` reads as a grouped decimal. After `\in` or `\notin` (∈ or ∉), a compact pair is an open interval, as in `x \in (0,1)`. Elsewhere, write an open interval as `(2, 5)` or `(2;5)`. Compact intervals with a square bracket, such as `[0,2]`, retain their interval reading. Use a semicolon for decimal endpoints, as in `[1,5;2,5]`.
+
+A single dot without a decimal comma is always a decimal point: `1.000` reads as “một phẩy không không không”. With a decimal comma, dots separate groups of three digits: `1.234,5` reads like `1234,5`. Invalid grouping such as `1.23,5` raises `MathTextError`.
 
 Each formula is limited to 4,096 characters, 2,048 tokens and 32 nesting levels. Unknown commands or malformed input return an error instead of silently dropping symbols. No automatic formula detection is added: math mode defaults to false, and the existing Vietnamese normalization heuristic remains unchanged. Strict math mode is Vietnamese-only.
 

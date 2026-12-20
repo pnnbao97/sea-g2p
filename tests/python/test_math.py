@@ -65,3 +65,12 @@ def test_math_mode_is_keyword_only():
             norm.normalize("$x$", False, True)
         with pytest.raises(TypeError):
             norm.normalize_batch(["$x$"], False, True)
+
+
+@pytest.mark.parametrize("formula,spoken", [
+    (r"x \in (0,1)", "ích thuộc khoảng từ không đến một"),
+    (r"x \notin (0,1)", "ích không thuộc khoảng từ không đến một"),
+    ("1.234,5", "một nghìn hai trăm ba mươi bốn phẩy năm"),
+])
+def test_interval_and_decimal_spans(formula, spoken):
+    assert normalize_math_text(f"${formula}$").strip() == spoken

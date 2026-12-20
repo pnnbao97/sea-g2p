@@ -308,3 +308,47 @@ fn factorials_and_variable_names() {
     assert_eq!(verbalize_math("r").unwrap(), "rờ");
     assert!(verbalize_math("!").is_err());
 }
+
+#[test]
+fn membership_disambiguates_compact_open_intervals() {
+    for (formula, expected) in [
+        (r"x \in (0,1)", "ích thuộc khoảng từ không đến một"),
+        (r"x \notin (0,1)", "ích không thuộc khoảng từ không đến một"),
+        (
+            r"x \in \left(0,1\right)",
+            "ích thuộc khoảng từ không đến một",
+        ),
+        ("x∈(-1,2)", "ích thuộc khoảng từ âm một đến hai"),
+        ("x∉(0,1)", "ích không thuộc khoảng từ không đến một"),
+        (
+            "x∈(1,5;2,5)",
+            "ích thuộc khoảng từ một phẩy năm đến hai phẩy năm",
+        ),
+        ("(2,5)", "mở ngoặc hai phẩy năm đóng ngoặc"),
+    ] {
+        assert_eq!(verbalize_math(formula).unwrap(), expected, "{formula}");
+    }
+}
+
+#[test]
+fn vietnamese_grouping_requires_a_decimal_comma() {
+    for (grouped, plain) in [
+        ("1.234,5", "1234,5"),
+        ("12.345.678,09", "12345678,09"),
+        ("√1.234,5", "√1234,5"),
+        ("[1.000,5;2.000,5]", "[1000,5;2000,5]"),
+    ] {
+        assert_eq!(
+            verbalize_math(grouped).unwrap(),
+            verbalize_math(plain).unwrap(),
+            "{grouped}"
+        );
+    }
+    assert_eq!(
+        verbalize_math("1.000").unwrap(),
+        "một phẩy không không không"
+    );
+    for bad in ["1.23,5", "1234.567,8", "1.234.56,7"] {
+        assert!(verbalize_math(bad).is_err(), "{bad}");
+    }
+}

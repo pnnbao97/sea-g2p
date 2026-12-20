@@ -112,6 +112,33 @@ fn number(token: &str) -> String {
         n2w(token)
     }
 }
+static GROUPED_DECIMAL: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"[0-9]+(?:\.[0-9]+)+,[0-9]+").unwrap());
+
+// A decimal comma disambiguates Vietnamese grouping from an ordinary decimal dot.
+// Canonicalize before expanding radicals or splitting compact interval endpoints.
+fn normalize_grouped_decimals(text: &str) -> Result<std::borrow::Cow<'_, str>> {
+    let mut output = String::new();
+    let mut start = 0;
+    for m in GROUPED_DECIMAL.find_iter(text) {
+        let (whole, fraction) = m.as_str().split_once(',').unwrap();
+        let mut groups = whole.split('.');
+        if groups.next().unwrap().len() > 3 || groups.any(|g| g.len() != 3) {
+            return Err(error("Invalid thousands grouping; use 1.234,5 or 1234,5"));
+        }
+        output.push_str(&text[start..m.start()]);
+        output.push_str(&whole.replace('.', ""));
+        output.push('.');
+        output.push_str(fraction);
+        start = m.end();
+    }
+    if start == 0 {
+        return Ok(text.into());
+    }
+    output.push_str(&text[start..]);
+    Ok(output.into())
+}
+
 static RADICAL: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"([√∛])([A-Za-z]+|[0-9]+(?:[.,][0-9]+)?)").unwrap());
 static AMBIGUOUS_COMMAS: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9],[0-9]+,[0-9]").unwrap());
@@ -130,7 +157,8 @@ impl Parser {
         if AMBIGUOUS_COMMAS.is_match(expression) {
             return Err(error("Use a semicolon between decimal endpoints"));
         }
-        let expression = RADICAL.replace_all(expression, |c: &regex::Captures<'_>| {
+        let expression = normalize_grouped_decimals(expression)?;
+        let expression = RADICAL.replace_all(&expression, |c: &regex::Captures<'_>| {
             format!(
                 "{}{{{}}}",
                 if &c[1] == "∛" {
@@ -386,10 +414,15 @@ impl Parser {
             _ => "]",
         };
         if opening != "{" {
-            // Preserve compact intervals like [0,2) and (0,2], but read (0,2) as a decimal.
+            // The opening delimiter was just consumed. A membership operator
+            // disambiguates x ∈ (0,1) from a standalone decimal like (0,1).
+            let membership = matches!(
+                self.tokens[..self.pos - 1].last().map(String::as_str),
+                Some(r"\in" | r"\notin")
+            );
             let i = self.pos + usize::from(matches!(self.peek(), Some("+" | "-")));
             let end = self.tokens.get(i + 1).map(String::as_str);
-            if end == Some("]") || (opening == "[" && end == Some(")")) {
+            if end == Some("]") || ((opening == "[" || membership) && end == Some(")")) {
                 if let Some((a, b)) = self.tokens[i].split_once(',') {
                     let endpoints = [a.to_owned(), ";".to_owned(), b.to_owned()];
                     self.tokens.splice(i..=i, endpoints);
