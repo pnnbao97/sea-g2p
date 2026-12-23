@@ -4,6 +4,7 @@ import unicodedata
 from collections.abc import Mapping
 from .sea_g2p_rs import Normalizer as NormalizerRS
 from .sea_g2p_rs import G2P as _RustG2P
+from .sea_g2p_rs import punc_norm as _apply_punc_norm
 
 SUPPORTED_LANGS = ("vi", "th", "id")
 
@@ -105,9 +106,11 @@ class Normalizer:
         if isinstance(text, list):
             return self.normalize_batch(text, punc_norm=punc_norm, math_mode=math_mode)
         if self.lang == "th":
-            return self._rs_lang.normalize_th(text)
+            result = self._rs_lang.normalize_th(text)
+            return _apply_punc_norm(result) if punc_norm else result
         if self.lang == "id":
-            return self._rs_lang.normalize_id(text)
+            result = self._rs_lang.normalize_id(text)
+            return _apply_punc_norm(result) if punc_norm else result
         return self._rs_normalizer.normalize(self._apply_overrides(text, math_mode), punc_norm, math_mode=math_mode)
 
     def normalize_batch(self, texts: list[str], punc_norm: bool = False, *, math_mode: bool = False) -> list[str]:
@@ -117,9 +120,11 @@ class Normalizer:
         if not texts:
             return []
         if self.lang == "th":
-            return self._rs_lang.normalize_th_batch(texts)
+            results = self._rs_lang.normalize_th_batch(texts)
+            return [_apply_punc_norm(result) for result in results] if punc_norm else results
         if self.lang == "id":
-            return self._rs_lang.normalize_id_batch(texts)
+            results = self._rs_lang.normalize_id_batch(texts)
+            return [_apply_punc_norm(result) for result in results] if punc_norm else results
         return self._rs_normalizer.normalize_batch(
             [self._apply_overrides(t, math_mode) for t in texts], punc_norm, math_mode=math_mode)
 
