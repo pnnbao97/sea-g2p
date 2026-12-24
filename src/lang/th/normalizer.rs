@@ -468,6 +468,8 @@ pub fn normalize(text: &str) -> String {
     s = stage_phones(&s);
     s = stage_identifiers(&s);
     s = stage_roman(&s);
+    // before the unit pass, which would take the digit the sign belongs to
+    s = numeric::expand_signs(&s, &NUMERIC);
     s = stage_units(&s);
     s = stage_math(&s);
     s = stage_numbers(&s);

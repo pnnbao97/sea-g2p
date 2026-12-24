@@ -56,6 +56,11 @@ pub type CardinalFn = fn(&str) -> String;
 // "10-20" a range, both handled below.
 static RE_MINUS: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?:^|[\s(\[])-(\d)").unwrap());
 static RE_RANGE: Lazy<Regex> = Lazy::new(|| Regex::new(r"\b(\d+)\s*[-–—]\s*(\d+)\b").unwrap());
+/// The same sign in front of a currency symbol, or of the rupiah prefix:
+/// "-$5", "-฿5", "-Rp5.000".
+static RE_MONEY_MINUS: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(^|[\s(\[])-((?:[$€£¥₩฿]|(?i:Rp)\.?)\s?\d)").unwrap()
+});
 /// Subtraction between non-numeric operands: `b² - 4ac`. Spaces on BOTH
 /// sides are required, which separates it from a compound hyphen — Indonesian
 /// reduplicates with one, orang-orang — and from the unary sign above.
@@ -164,6 +169,25 @@ pub fn expand(
 
     RE_SUBTRACT
         .replace_all(&out, |c: &Captures| format!("{} {} {}", &c[1], w.minus, &c[2]))
+        .into_owned()
+}
+
+/// Read a sign that opens a quantity, before the unit and money passes.
+///
+/// Those passes rewrite "-5°C" and "-$5" into words, which leaves the hyphen
+/// with no digit after it, so [`expand`] can no longer tell it was a sign and
+/// the residual stage deletes it.
+pub fn expand_signs(text: &str, w: &NumericWords) -> String {
+    let out = RE_MONEY_MINUS.replace_all(text, |c: &Captures| {
+        format!("{}{} {}", &c[1], w.minus, &c[2])
+    });
+    RE_MINUS
+        .replace_all(&out, |c: &Captures| {
+            // keep whatever opened the match: nothing, a space or a bracket
+            let whole = &c[0];
+            let lead = &whole[..whole.find('-').unwrap_or(0)];
+            format!("{}{} {}", lead, w.minus, &c[1])
+        })
         .into_owned()
 }
 
