@@ -329,6 +329,13 @@ static RE_HOTLINE: Lazy<Regex> = Lazy::new(|| Regex::new(r"\b(1800|1900)[\s.\-�
 // (?<![\d.,]) prevents matching inside a dot-separated amount (1.000.000.000).
 static RE_LANDLINE: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<![\d.,])\(?(?:\+84\s?|0)\d{1,3}\)?\s\d{3,4}\s\d{3,4}(?!\d)").unwrap());
 
+// "+84-28-1234-5678", "+84.28.1234.5678". The "+84" is what proves this is a
+// phone number, so any separator is accepted. A bracketed "(+84)" keeps its
+// existing reading. Runs before the date and
+// arithmetic stages, which otherwise read "84-28-1234" as a date or fraction
+// and the last dash as a minus sign.
+static RE_PHONE_VN_INTL: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<![\d.,(])\+84[\s.\-–—]\d{1,3}[\s.\-–—]\d{3,4}[\s.\-–—]\d{3,4}(?![.,\-–—]?\d)").unwrap());
+
 // Colloquial money: "1tr"/"15tr" -> millions, "1tr5" -> one and a half million.
 // Restricted to lowercase "tr" and at most four digits, which avoids uppercase
 // model suffixes ("i9-14900K", "RTX"), while the (?!\w) lookahead stops it
@@ -764,6 +771,20 @@ fn stage_percent_scores(text: &str) -> String {
     expand_scores(&out)
 }
 
+/// A Vietnamese number written with its country code, read figure by figure.
+fn stage_intl_phones(text: &str) -> String {
+    use crate::lang::vi::num2vi::n2w_single;
+
+    RE_PHONE_VN_INTL.replace_all(text, |caps: &FCaps| {
+        let groups: Vec<String> = caps.get(0).unwrap().as_str()
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s: &&str| !s.is_empty())
+            .map(n2w_single)
+            .collect();
+        format!(" cộng {} ", groups.join(", "))
+    }).into_owned()
+}
+
 /// Stage 11 — digit runs that are identifiers rather than quantities.
 ///
 /// Phone numbers, hotlines and dash-separated groups are read figure by figure.
@@ -1021,6 +1042,7 @@ pub fn clean_vietnamese_text_ctx(text: &str, force_vi: bool) -> String {
     };
     current_text = mask_brands(&current_text, &mut mask_map);
 
+    current_text = stage_intl_phones(&current_text);
     current_text = stage_early_lexical(&current_text, ctx);
     current_text = stage_superscripts(&current_text);
     current_text = stage_math(&current_text, ctx);
