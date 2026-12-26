@@ -111,3 +111,53 @@ def test_pipeline_punc_norm(pipeline):
     with_punc = pipeline.run("xin chào", punc_norm=True)
     assert not without.endswith(".")
     assert with_punc == without + "."
+
+
+# The standalone normalizer honors the same opt-in trailing punctuation rule
+# on all supported languages, including the parallel language-specific routes.
+NON_VI_PUNC_CASES = {
+    "th": [
+        ("ขอบคุณครับ", "ขอบคุณครับ", "ขอบคุณครับ."),
+        ("สวัสดี?", "สวัสดี?", "สวัสดี."),
+        ("มี 2 คน", "มี สอง คน", "มี สอง คน."),
+        ("ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใหม่ วันนี้",
+         "ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใหม่ วันนี้",
+         "ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใหม่ วันนี้."),
+        ("วันนี้ ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใช่ไหม?",
+         "วันนี้ ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใช่ไหม?",
+         "วันนี้ ฉัน กำลัง จะ ไป ซื้อ หนังสือ ใช่ไหม?"),
+    ],
+    "id": [
+        ("apa kabar", "apa kabar", "apa kabar."),
+        ("sampai jumpa?", "sampai jumpa?", "sampai jumpa."),
+        ("bawa 2 buku", "bawa dua buku", "bawa dua buku."),
+        ("kami punya 5 buku baru hari ini", "kami punya lima buku baru hari ini",
+         "kami punya lima buku baru hari ini."),
+        ("Kami akan membaca buku baru ini!", "Kami akan membaca buku baru ini!",
+         "Kami akan membaca buku baru ini!"),
+    ],
+}
+
+
+@pytest.mark.parametrize("lang,text,plain,punctuated", [
+    (lang, *case)
+    for lang, cases in NON_VI_PUNC_CASES.items()
+    for case in cases
+])
+def test_non_vi_single_punc_norm(lang, text, plain, punctuated):
+    n = Normalizer(lang=lang)
+    assert n.normalize(text) == plain
+    assert n.normalize(text, punc_norm=False) == plain
+    assert n.normalize(text, punc_norm=True) == punctuated
+
+
+@pytest.mark.parametrize("lang", ["th", "id"])
+def test_non_vi_batch_punc_norm(lang):
+    n = Normalizer(lang=lang)
+    rows = NON_VI_PUNC_CASES[lang]
+    texts, plain, punctuated = map(list, zip(*rows))
+    assert n.normalize(texts) == plain
+    assert n.normalize_batch(texts, punc_norm=False) == plain
+    assert n.normalize(texts, punc_norm=True) == punctuated
+    assert n.normalize_batch(texts, punc_norm=True) == punctuated
+    assert n.normalize_batch([], punc_norm=True) == []
