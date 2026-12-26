@@ -343,6 +343,20 @@ static RE_PHONE_VN_INTL: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<![\d.,(])\
 static RE_MONEY_TR: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"\b(\d{1,4})tr(\d)?(?![\w])").unwrap());
 
 // ── Tier 2: fancy_regex (REQUIRED for look-around assertions) ────────────────
+// A range with the unit written on both ends ("20°C-25°C", "10%-20%",
+// "$5-$10", "8h30-17h"). The later range rules only know a dash that sits
+// between two digits, so here the unit hid the range: the dash was read as a
+// sign ("âm hai mươi phần trăm"), taken as part of a code ("độ câm"), or lost.
+// Only the tight spelling with the same unit twice is claimed.
+static RE_RANGE_SAME_UNIT: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\p{L}\d.,/_–—-])(-?\d+(?:[.,]\d+)*(°[CF]?|%|km/h|m/s|km[2²]|m[23²³]|kWh|km|cm|mm|kg|mg|ml|tr|GB|MB|TB|m|g|l|L|k))[-–—](?=-?\d+(?:[.,]\d+)*\2(?![\p{L}\d²³]))").unwrap()
+});
+static RE_RANGE_CLOCK: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\p{L}\d.,/_–—-])(\d{1,2}h(?:\d{2})?)[-–—](?=\d{1,2}h(?:\d{2})?(?![\p{L}\d]))").unwrap()
+});
+static RE_RANGE_CURRENCY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(([$€¥£₩₫])\d+(?:[.,]\d+)*[KMB]?)[-–—](?=\2\d)").unwrap()
+});
 // RE_COMBINED_TECH_EMAIL removed — two separate passes are faster (mirrors Python)
 // The trailing lookahead `(?![a-zA-Z])` catches a second number glued to a
 // letter ("5 - 2i", "1 - 2sin²x"). That is subtraction inside a formula, not a
@@ -653,6 +667,10 @@ fn stage_detect_context(text: &str, force_vi: bool) -> Ctx {
 /// no-ops for English sentences.
 fn stage_early_lexical(text: &str, ctx: Ctx) -> String {
     let mut out = expand_weekday_abbr(text);
+    // Before the code pass, which takes "C-10" for an identifier.
+    if !ctx.en_ctx {
+        out = expand_unit_ranges(&out);
+    }
     // "text2text" / "sale4u": a 2 or 4 wedged between lowercase letters reads
     // as "two" / "four" regardless of sentence language.
     out = crate::lang::vi::num2en::expand_sandwich_digits(&out);
@@ -660,6 +678,17 @@ fn stage_early_lexical(text: &str, ctx: Ctx) -> String {
         out = crate::lang::vi::num2en::english_prenormalize(&out);
     }
     out
+}
+
+/// "20°C-25°C" -> "20°C đến 25°C". A line with "=" is arithmetic, where the
+/// dash is a subtraction, so it is left alone.
+fn expand_unit_ranges(text: &str) -> String {
+    if text.contains('=') {
+        return text.to_string();
+    }
+    let out = RE_RANGE_SAME_UNIT.replace_all(text, "$1 đến ");
+    let out = RE_RANGE_CLOCK.replace_all(&out, "$1 đến ");
+    RE_RANGE_CURRENCY.replace_all(&out, "$1 đến ").into_owned()
 }
 
 /// Stage 3 — Unicode superscripts.
