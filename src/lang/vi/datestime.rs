@@ -192,6 +192,33 @@ fn norm_time_part(s: &str) -> &str {
     if trimmed.is_empty() { "0" } else { trimmed }
 }
 
+/// Words that make the "d-m" after them a date whatever follows it.
+const CALENDAR_LEAD_WORDS: [&str; 7] = ["ngày", "hôm", "mùng", "mồng", "lễ", "dịp", "tết"];
+
+/// Is the text after a "d-m" pair a unit of duration ("ngày", "tuần")? "năm"
+/// and "tháng" also follow real dates, as in "2-9 năm nay" (this year).
+fn counts_a_duration(rest: &str) -> bool {
+    let mut words = rest.split_whitespace();
+    let clean = |w: &str| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase();
+    let Some(first) = words.next() else {
+        return false;
+    };
+    let unit = clean(first);
+    if !matches!(unit.as_str(), "ngày" | "tuần" | "tháng" | "năm") {
+        return false;
+    }
+    // punctuation between the unit and the next word ends the phrase
+    if first.ends_with(|c: char| !c.is_alphanumeric()) {
+        return true;
+    }
+    let next = words.next().map(clean).unwrap_or_default();
+    let names_a_year = matches!(next.as_str(), "nay" | "ngoái" | "xưa" | "đó" | "ấy")
+        || next.starts_with(|c: char| c.is_ascii_digit())
+        // the year may already have been spelled out by an earlier pass
+        || (unit == "năm" && NUM_WORDS.contains(next.as_str()));
+    !names_a_year
+}
+
 pub fn normalize_date(text: &str) -> String {
     let mut result = expand_cued_short_year(text);
 
@@ -347,6 +374,17 @@ pub fn normalize_date(text: &str) -> String {
             .next_back()
             .map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase())
             .unwrap_or_default();
+
+        // "5-7 ngày" counts days. Without this the keyword rule below sees
+        // "ngày" nearby and reads the fifth of July.
+        if sep == "-"
+            && a < b
+            && !CALENDAR_LEAD_WORDS.contains(&lead_word.as_str())
+            && counts_a_duration(&current_text[full_match.end()..])
+        {
+            return format!("{} đến {}", n2w(day_str), n2w(month_str));
+        }
+
         if is_valid && DATE_LEAD_WORDS.contains(lead_word.as_str()) {
             let m_val = if b == 4 { "tư".to_string() } else { n2w(&b.to_string()) };
             return format!("ngày {} tháng {}", n2w(&a.to_string()), m_val);
