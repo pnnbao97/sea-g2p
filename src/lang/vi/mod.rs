@@ -373,6 +373,11 @@ static RE_NEG_COMMA_DECIMAL: Lazy<FRegex> = Lazy::new(|| {
 static RE_NEG_NUMBER: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?<![\w.,/^–—-])(?<!\d\s)-(?=[0-9]+(?:\.[0-9]+)*(?![0-9]|[.,/-][0-9]))").unwrap()
 });
+// A sign in front of a currency symbol ("-$5", "-€2,5 triệu"). The currency
+// pass moves the symbol after the amount, which strands the hyphen.
+static RE_NEG_CURRENCY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"(?<![\w.,/^–—-])(?<!\d\s)-(?=[$€¥£₩₫]\s?[0-9])").unwrap()
+});
 // U+2212 with a space on both sides is a subtraction; anywhere else it is a sign
 // or a range and folds to the ASCII hyphen.
 static RE_MINUS_SIGN: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?<!\s)\u{2212}|\u{2212}(?!\s)").unwrap());
@@ -882,6 +887,7 @@ fn stage_ranges_signs(text: &str) -> String {
     out = RE_SPACED_MINUS.replace_all(&out, " trừ ").into_owned();
     out = RE_NEG_COMMA_DECIMAL.replace_all(&out, " âm ").into_owned();
     out = RE_NEG_NUMBER.replace_all(&out, " âm ").into_owned();
+    out = RE_NEG_CURRENCY.replace_all(&out, " âm ").into_owned();
 
     out = RE_RANGE.replace_all(&out, |caps: &FCaps| {
         let n1_raw = caps.get(1).unwrap().as_str();

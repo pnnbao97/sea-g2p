@@ -404,6 +404,9 @@ pub fn normalize(text: &str) -> String {
     // after the Roman pass, so "abad ke-XX" has become "abad ke- dua puluh"
     // and this stage can clear the stranded hyphen along with "ke-3"
     s = stage_ordinals(&s);
+    // before the money and unit passes, which would take the digit or symbol
+    // the sign belongs to
+    s = numeric::expand_signs(&s, &NUMERIC);
     s = stage_money(&s);
     s = stage_units(&s);
     s = stage_math(&s);
