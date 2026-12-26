@@ -42,3 +42,33 @@ def test_sign_is_read(lang, text, expected):
 )
 def test_other_dashes_are_not_signs(lang, text, minus):
     assert minus not in Normalizer(lang=lang).normalize(text)
+
+
+@pytest.mark.parametrize(
+    "lang,text,expected",
+    [
+        ("th", "10 -20", "สิบ ถึง ยี่สิบ"),
+        ("th", "ราคา 100 -200 บาท", "ราคา หนึ่งร้อย ถึง สองร้อย บาท"),
+        ("th", "อุณหภูมิ 20 -25 องศา", "อุณหภูมิ ยี่สิบ ถึง ยี่สิบห้า องศา"),
+        ("id", "10 -20", "sepuluh sampai dua puluh"),
+        ("id", "harga 100 -200 rupiah", "harga seratus sampai dua ratus rupiah"),
+        ("id", "naik 1 -2%", "naik satu sampai dua persen"),
+        ("th", "10   -20", "สิบ ถึง ยี่สิบ"),
+        ("th", "๑๐ -๒๐", "สิบ ถึง ยี่สิบ"),
+        ("id", "10\t-20", "sepuluh sampai dua puluh"),
+        ("id", "10-20", "sepuluh sampai dua puluh"),
+        ("id", "10 - 20", "sepuluh sampai dua puluh"),
+        ("th", "10 -20 = -10", "สิบ ลบ ยี่สิบ เท่ากับ ลบ สิบ"),
+        ("id", "10 -20 = -10", "sepuluh minus dua puluh sama dengan minus sepuluh"),
+        ("th", "อุณหภูมิ -20", "อุณหภูมิ ลบ ยี่สิบ"),
+        ("id", "suhu -20", "suhu minus dua puluh"),
+        ("th", "10 (-20)", "สิบ ลบ ยี่สิบ"),
+        ("id", "10 (-20)", "sepuluh minus dua puluh"),
+        ("th", "10 -20, 30 -40", "สิบ ถึง ยี่สิบ , สามสิบ ถึง สี่สิบ"),
+        ("id", "10 -20, 30 -40", "sepuluh sampai dua puluh , tiga puluh sampai empat puluh"),
+        ("th", "10, -20", "สิบ , ลบ ยี่สิบ"),
+        ("id", "10, -20", "sepuluh , minus dua puluh"),
+    ],
+)
+def test_range_is_not_a_unary_sign(lang, text, expected):
+    assert Normalizer(lang=lang).normalize(text) == expected

@@ -184,8 +184,19 @@ pub fn expand_signs(text: &str, w: &NumericWords) -> String {
     RE_MINUS
         .replace_all(&out, |c: &Captures| {
             // keep whatever opened the match: nothing, a space or a bracket
-            let whole = &c[0];
-            let lead = &whole[..whole.find('-').unwrap_or(0)];
+            let whole = c.get(0).expect("entire minus match");
+            let dash = whole.as_str().find('-').expect("minus match contains a dash");
+            // A digit before the dash (ignoring whitespace) belongs to a
+            // range or subtraction. Leave it for the later numeric pass.
+            if out[..whole.start() + dash]
+                .trim_end()
+                .chars()
+                .next_back()
+                .is_some_and(|ch| ch.is_ascii_digit())
+            {
+                return whole.as_str().to_owned();
+            }
+            let lead = &whole.as_str()[..dash];
             format!("{}{} {}", lead, w.minus, &c[1])
         })
         .into_owned()
