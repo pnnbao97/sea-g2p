@@ -312,6 +312,10 @@ static RE_ADDR_ABBR: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"\b([PQĐ])\.\s*(?
 // keyword immediately before, or the numbers sitting between two capitalized
 // proper nouns, i.e. team names.
 static RE_SCORE_KW: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)\b(thắng|thua|hòa|hoà|tỉ số|tỷ số|chung cuộc|đánh bại|cầm hòa|cầm hoà)\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})\b").unwrap());
+// "tỷ số" with words before the figures: "tỷ số trận đấu là 2-1". The words
+// are a closed list, since a free gap would also catch ratios ("tỷ số nợ trên
+// vốn là 2-3"). A unit or a further figure after the pair means it is not a score.
+static RE_SCORE_LABEL: Lazy<FRegex> = Lazy::new(|| FRegex::new(r"(?i)\b(t[ỉỷ] số(?:\s+(?:của|trận đấu|trận|chung cuộc|chung kết|cuối cùng|hiện tại|hiệp (?:một|hai|[12])))*(?:\s+(?:(?:đang|hiện|vẫn|tạm)\s+)?là|\s*:)?)\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})\b(?!\s*(?:%|phần trăm|lần)|\s*[-–—/.,:]\s*\d)").unwrap());
 static RE_SCORE_TEAMS: Lazy<Regex> = Lazy::new(|| Regex::new(r"(\p{Lu}\p{L}+(?:\s\p{Lu}\p{L}+)?)\s(\d{1,2})\s*[-–—]\s*(\d{1,2})\s(\p{Lu}\p{L}+)").unwrap());
 // Structural or range prefixes before "number-number" rule out a score reading,
 // leaving the range logic in charge.
@@ -466,6 +470,12 @@ fn cleanup_whitespace(text: &str) -> String {
 fn expand_scores(text: &str) -> String {
     use crate::lang::vi::num2vi::n2w;
     let res = RE_SCORE_KW.replace_all(text, |caps: &Captures| {
+        format!("{} {} {}",
+            caps.get(1).unwrap().as_str(),
+            n2w(caps.get(2).unwrap().as_str()),
+            n2w(caps.get(3).unwrap().as_str()))
+    }).into_owned();
+    let res = RE_SCORE_LABEL.replace_all(&res, |caps: &FCaps| {
         format!("{} {} {}",
             caps.get(1).unwrap().as_str(),
             n2w(caps.get(2).unwrap().as_str()),

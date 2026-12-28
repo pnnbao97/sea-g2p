@@ -362,6 +362,14 @@ TEST_CASES = [
     ("hòa 1-1", "hòa một một"),
     ("tỉ số 3-1", "tỉ số ba một"),
     ("chung cuộc 4-2", "chung cuộc bốn hai"),
+    # Có từ đệm giữa "tỷ số" và con số.
+    ("Tỷ số trận đấu là 2-1", "tỷ số trận đấu là hai một"),
+    ("tỉ số là 3-0", "tỉ số là ba không"),
+    ("Tỷ số chung cuộc của trận đấu là 4-2.", "tỷ số chung cuộc của trận đấu là bốn hai."),
+    ("tỷ số hiệp 1 đang là 1-0", "tỷ số hiệp một đang là một không"),
+    # ...nhưng tỷ số kiểu tỷ lệ thì vẫn là khoảng "đến".
+    ("tỷ số nợ trên vốn là 2-3 lần", "tỷ số nợ trên vốn là hai đến ba lần"),
+    ("tỷ số là 3-5 lần", "tỷ số là ba đến năm lần"),
     # KHÔNG nhầm thành tỉ số -> vẫn là khoảng "đến".
     ("Điều 5-10 Luật Hình sự", "điều năm đến mười luật hình sự"),
     ("trang 5-10 Sách", "trang năm đến mười sách"),
