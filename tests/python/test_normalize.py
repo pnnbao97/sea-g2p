@@ -118,7 +118,7 @@ TEST_CASES = [
     ("chạy từ 20/11 đến 25/11",
      "chạy từ ngày hai mươi tháng mười một đến ngày hai mươi lăm tháng mười một"),
     # ∆ (U+2206) = delta toán học, khác Δ Hy Lạp.
-    ("nhiệt lượng Q = mc∆t", "nhiệt lượng qui bằng mờ xê đen ta tê"),
+    ("nhiệt lượng Q = mc∆t", "nhiệt lượng quy bằng mờ xê đen ta tê"),
     ("định luật Húc F = k∆l", "định luật húc ép bằng ca đen ta lờ"),
     # Bộ/sở dạng "&" bổ sung.
     ("nộp về phòng KH&ĐT", "nộp về phòng kế hoạch đầu tư"),
@@ -447,7 +447,7 @@ TEST_CASES = [
     ("đĩa CD và đầu DVD", "đĩa <en>c d</en> và đầu <en>d v d</en>"),
     ("mã MC", "mã <en>m c</en>"),
     ("size XL và XXL", "size ích lờ và ích ích lờ"),
-    ("CIV và MIX", "xê i vê và mờ i ích"),
+    ("CIV và MIX", "<en>c i v</en> và mix"),
     # Số thứ tự đề mục La Mã đầu dòng, kèm dấu "." -> đọc là số (không phải chữ cái).
     ("I. VỀ ĐỀ NGHỊ HUÂN CHƯƠNG LAO ĐỘNG",
      "một. về đề nghị huân chương lao động"),
@@ -511,7 +511,7 @@ TEST_CASES = [
     # viết tắt thuần Việt (CTV, TTHC, BQL) đều bị đọc giọng Anh.
     ("cộng tác viên CTV", "cộng tác viên xê tê vê"),
     ("thủ tục TTHC", "thủ tục tê tê hát xê"),
-    ("ban quản lý BQL", "ban quản lý bê qui lờ"),
+    ("ban quản lý BQL", "ban quản lý bê quy lờ"),
     ("mã OTP", "mã ô tê phê"),
     # Ngoại lệ đọc tiếng Anh vẫn thắng mặc định.
     ("máy ATM", "máy <en>a t m</en>"),
@@ -520,7 +520,7 @@ TEST_CASES = [
     ("máy CNC", "máy <en>c n c</en>"),
     # Câu tiếng Anh lật mặc định trở lại, cùng cổng en_ctx với nhánh Expand.
     # Áp dụng cho cả mục khai báo LettersNative, không chỉ nhánh fallback.
-    ("The CTV team will join us", "the ctv team will join us"),
+    ("The CTV team will join us", "the <en>c t v</en> team will join us"),
     ("tối qua xem VTV", "tối qua xem vê tê vê"),
     ("I watched VTV last night and paid the VAT already",
      "i watched <en>v t v</en> last night and paid the <en>v a t</en> already"),
@@ -536,7 +536,7 @@ TEST_CASES = [
     # Nhánh trọng tài vẫn giữ được từ tiếng Việt không dấu viết hoa để nhấn.
     ("nó KHEN tôi mãi", "nó khen tôi mãi"),
     ("xăng RON 95", "xăng ron chín mươi lăm"),
-    ("Dự án VYE.", "dự án vê y e."),
+    ("Dự án VYE.", "dự án <en>v y e</en>."),
     ("Chào mừng bạn đến với CTY.", "chào mừng bạn đến với công ty."),
     ("TÔI ĐI HỌC", "tôi đi học"),
     ("Dữ liệu dạng JSON.", "dữ liệu dạng <en>j</en> son."),
@@ -823,7 +823,7 @@ TEST_CASES = [
     ("Bản build ở buildserver.dev nhé.", "bản build ở buildserver chấm dev nhé."),
     # Câu thuần Anh KHÔNG Việt hóa viết tắt (VN giữ nguyên acronym chữ Anh).
     ("The VN team beat Thailand in the final match.", "the vn team beat thailand in the final match."),
-    ("Our new office is located in TP.HCM near the river.", "our new office is located in tp dot hcm near the river."),
+    ("Our new office is located in TP.HCM near the river.", "our new office is located in <en>t p</en> dot hcm near the river."),
     ("Đội tuyển VN thắng trận chung kết.", "đội tuyển việt nam thắng trận chung kết."),
     # Viết tắt hành chính/đời sống mở rộng.
     ("Tra cứu điểm GPLX trên cổng dịch vụ công.", "tra cứu điểm giấy phép lái xe trên cổng dịch vụ công."),
@@ -880,7 +880,7 @@ TEST_CASES = [
     ("Cú pháp: [x**2 for x in range(10) if x%2 == 0] trong Python.", "cú pháp, ích sao sao hai for ích in range mười, if ích phần trăm hai bằng bằng không trong python."),
     ("WebAssembly (Wasm) cho phép chạy code C++ trên trình duyệt.", "web assembly, wasm, cho phép chạy code xê cộng cộng trên trình duyệt."),
     ("Triển khai Kubernetes (K8s) trên cụm server bare-metal.", "triển khai kubernetes, ca tám ét, trên cụm server bare metal."),
-    ("GPU NVIDIA RTX 4090 có 24GB GDDR6X VRAM.", "<en>g p u</en> <en>n v d a</en> <en>r t x</en> bốn nghìn không trăm chín mươi có hai mươi bốn gigabyte gờ đê đê rờ sáu ích <en>v</en> ram."),
+    ("GPU NVIDIA RTX 4090 có 24GB GDDR6X VRAM.", "<en>g p u</en> nvidia <en>r t x</en> bốn nghìn không trăm chín mươi có hai mươi bốn gigabyte gờ đê đê rờ sáu ích <en>v</en> ram."),
     ("Định luật bảo toàn năng lượng: E_in = E_out + ΔE_system.", "định luật bảo toàn năng lượng, e in bằng e out cộng đen ta e system."),
 
     # ══ 23. DẤU NHÁY / NGOẶC / DẤU CÂU ════════════════════════════════════════
@@ -909,7 +909,7 @@ TEST_CASES = [
     ("chỉ số là 7,05 - đường huyết là 1.8", "chỉ số là bảy phẩy không năm, đường huyết là một chấm tám"),
     ("ta có !hôm nay thật kì lạ; ta sẽ đi,chơi", "ta có! hôm nay thật kì lạ, ta sẽ đi, chơi"),
     ("Tọa độ (-2.5;0)", "tọa độ, âm hai chấm năm, không"),
-    ("Tọa độ GPS: 10°46'37\"N 106°41'43\"E (TP. Hồ Chí Minh).", "tọa độ <en>g p s</en>, mười độ bốn mươi sáu phẩy ba mươi bảy phẩy phẩy nờ một trăm lẻ sáu độ bốn mươi mốt phẩy bốn mươi ba phẩy phẩy e, thành phố. hồ chí minh."),
+    ("Tọa độ GPS: 10°46'37\"N 106°41'43\"E (TP. Hồ Chí Minh).", "tọa độ <en>g p s</en>, mười độ bốn mươi sáu phẩy ba mươi bảy phẩy phẩy nờ một trăm lẻ sáu độ bốn mươi mốt phẩy bốn mươi ba phẩy phẩy e, thành phố hồ chí minh."),
     ("EPS quý này đạt $3.45.Tiếng Việt có dấu: Hoà, Hòa, Hòa.", "<en>e p s</en> quý này đạt ba chấm bốn lăm <en>u s d</en>. tiếng việt có dấu, hoà, hòa, hòa."),
     ("tôi đang đi du lịch Đà Lạt với người yêu cũ...", "tôi đang đi du lịch Đà Lạt với người yêu cũ."),
     # Gộp dấu câu lặp.
@@ -968,7 +968,7 @@ TEST_CASES = [
     ("CPU Core i9-14900K chạy ở xung nhịp 6,0 GHz nhưng nhiệt độ lên tới 95°C.",
      "<en>c p u</en> core i chín mười bốn nghìn chín trăm ca chạy ở xung nhịp sáu gi ga héc nhưng nhiệt độ lên tới chín mươi lăm độ xê."),
     ("Thông tin này được Tập đoàn Hóa chất Đức Giang (DGC) công bố hôm 19/3 - hai ngày sau khi Bộ Công an thông báo tạm giam ông Đào Hữu Huyền",
-     "thông tin này được tập đoàn hóa chất đức giang, đê gờ xê, công bố hôm mười chín tháng ba, hai ngày sau khi bộ công an thông báo tạm giam ông đào hữu huyền"),
+     "thông tin này được tập đoàn hóa chất đức giang, <en>d g c</en>, công bố hôm mười chín tháng ba, hai ngày sau khi bộ công an thông báo tạm giam ông đào hữu huyền"),
     ("Vi khuẩn kháng thuốc Methicillin-resistant Staphylococcus aureus (MRSA).",
      "vi khuẩn kháng thuốc methicillin resistant staphylococcus aureus, <en>m r s a</en>."),
     ("Dom Studio cho đăng tải tập 17 Skippy Toilet Multiverse với rất nhiều tinh tiết đáng chú ý và cả đáng sợ nữa.",

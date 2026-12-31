@@ -61,6 +61,7 @@ pub mod technical;
 pub mod misc;
 pub mod translit;
 pub mod audit;
+pub mod wordlike;
 
 #[cfg(feature = "python")]
 use pyo3::prelude::*;
