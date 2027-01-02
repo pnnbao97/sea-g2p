@@ -615,6 +615,7 @@ DDH	vi
 DDM	vi
 DDN	vi
 DDV	vi
+DEF	word
 DESC	word
 DEX	vi
 DFAM	vi
@@ -863,6 +864,7 @@ FMEA	vi
 FNLA	vi
 FOC	vi
 FOMO	word
+FOR	word
 FPGA	en
 FPS	en
 FPT	vi
@@ -1220,6 +1222,7 @@ IEC	vi
 IEEE	en
 IELTS	word
 IETF	en
+IF	word
 IFAB	en
 IFBB	vi
 IFFHS	en
@@ -1260,6 +1263,7 @@ INC	vi
 INN	vi
 INNER	word
 INSEE	word
+INT	word
 INTERPOL	word
 INTERSECT	word
 INTP	en
