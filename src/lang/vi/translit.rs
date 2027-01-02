@@ -32,13 +32,37 @@
 //!  2. **[`IRREDUCIBLE`]** — the letters NFD leaves alone because their mark is
 //!     part of the glyph (a stroke, a ligature): `ß ø ł æ œ þ ð ħ ŧ ı`.
 //!
+//! # Whole words, not single letters
+//!
+//! The fold works word by word. A word that holds even one foreign letter is
+//! a foreign word, so every accent in it goes — including the ones that
+//! happen to be Vietnamese letters too. Folding letter by letter turned
+//! "Dvořák" into "Dvorák": the `á` survived, the word looked Vietnamese, and
+//! the language detector then read the whole English sentence around it with
+//! Vietnamese phonemes. "Łódź" likewise becomes "Lodz", not "Lódz".
+//!
+//! A word with no foreign letter is never touched, so Vietnamese text — and
+//! foreign words written only with letters Vietnamese shares, such as
+//! "Pokémon" — pass through exactly as before.
+//!
+//! # Cyrillic
+//!
+//! `RE_CLEAN_OTHERS` would delete a Cyrillic word outright ("Tôi đọc
+//! Достоевский" lost the name and read "tôi đọc"), so Cyrillic is
+//! transliterated to the Latin spelling English-language press uses:
+//! "Шостакович" -> "Shostakovich", "Горбачёв" -> "Gorbachev", "Достоевский" ->
+//! "Dostoevsky", "Ельцин" -> "Yeltsin". A word with a letter only Ukrainian
+//! uses (`і ї є ґ`) follows the Ukrainian national system instead: "Київ" ->
+//! "Kyiv", "Львів" -> "Lviv". Serbian and Macedonian letters take
+//! their usual Latin equivalents.
+//!
 //! # What is never folded
 //!
-//!  - **Vietnamese letters.** `ế` decomposes to `e` + two marks, so without an
-//!    explicit guard this pass would flatten the language it serves. Every
-//!    character of [`VI_LETTERS`] is exempt before decomposition is attempted.
-//!  - **Non-Latin scripts.** Greek `α` and Cyrillic `а` survive NFD unchanged,
-//!    and the result is not ASCII, so the fold declines them. Greek in
+//!  - **Vietnamese words.** `ế` decomposes to `e` + two marks, so without an
+//!    explicit guard this pass would flatten the language it serves. A word
+//!    made only of ASCII and [`VI_LETTERS`] is left exactly as it is.
+//!  - **Greek and other non-Latin scripts.** Greek `α` survives NFD unchanged
+//!    and the result is not ASCII, so the fold declines it. Greek in
 //!    particular already has readings in `SYMBOLS_MAP` (`α` -> "an pha") that
 //!    a fold to `a` would destroy.
 //!  - **`µ`, `Ω` and friends.** Same rule: NFD keeps them non-ASCII, so the
@@ -124,7 +148,96 @@ fn is_combining_mark(c: char) -> bool {
     )
 }
 
-/// Rewrite every foreign Latin letter in `text` as its ASCII base.
+fn is_cyrillic(c: char) -> bool {
+    matches!(c as u32, 0x0400..=0x045F)
+}
+
+/// Strip a Vietnamese letter to its ASCII base: "á" -> "a", "đ" -> "d".
+fn strip_vi(c: char) -> String {
+    match c {
+        'đ' => "d".to_string(),
+        'Đ' => "D".to_string(),
+        _ => c.nfd().filter(|d: &char| !is_combining_mark(*d)).collect(),
+    }
+}
+
+/// Latin spelling of one lowercase Cyrillic letter. `initial` is true where
+/// `е`, `ё`, `є`, `ї` and Ukrainian `й` take their iotated form: at the start
+/// of the word, and in Russian also after a hard or soft sign ("Ельцин" ->
+/// "Yeltsin", "Достоевский" -> "Dostoevsky", "Київ" -> "Kyiv").
+fn cyr_letter(c: char, initial: bool, ukrainian: bool) -> &'static str {
+    match c {
+        'а' => "a", 'б' => "b", 'в' => "v", 'д' => "d", 'ж' => "zh", 'з' => "z",
+        'к' => "k", 'л' => "l", 'м' => "m", 'н' => "n", 'о' => "o", 'п' => "p",
+        'р' => "r", 'с' => "s", 'т' => "t", 'у' => "u", 'ф' => "f", 'х' => "kh",
+        'ц' => "ts", 'ч' => "ch", 'ш' => "sh", 'щ' => "shch", 'ъ' | 'ь' => "",
+        'ы' => "y", 'э' => "e", 'ю' => "yu", 'я' => "ya",
+        'г' => if ukrainian { "h" } else { "g" },
+        'и' => if ukrainian { "y" } else { "i" },
+        'й' => if ukrainian && !initial { "i" } else { "y" },
+        'е' | 'ё' => if initial && !ukrainian { "ye" } else { "e" },
+        'є' => if initial { "ye" } else { "ie" },
+        'ї' => if initial { "yi" } else { "i" },
+        'і' => "i", 'ґ' => "g", 'ў' => "u",
+        // Serbian and Macedonian.
+        'ђ' => "dj", 'ј' => "j", 'љ' => "lj", 'њ' => "nj", 'ћ' => "c",
+        'џ' => "dz", 'ѓ' => "gj", 'ќ' => "kj", 'ѕ' => "dz",
+        _ => "",
+    }
+}
+
+/// Fold one word that is known to be foreign.
+fn fold_word(word: &[char]) -> String {
+    let ukrainian = word.iter().any(|c: &char| "іїєґІЇЄҐ".contains(*c));
+    let all_upper = word.iter().filter(|c: &&char| c.is_alphabetic()).all(|c: &char| c.is_uppercase())
+        && word.iter().filter(|c: &&char| c.is_alphabetic()).count() > 1;
+    let mut out = String::new();
+    let mut i = 0;
+    while i < word.len() {
+        let c = word[i];
+        if is_cyrillic(c) {
+            let lower = c.to_lowercase().next().unwrap_or(c);
+            let initial = i == 0 || (!ukrainian && "ъьЪЬ".contains(word[i - 1]));
+            // Russian adjective endings "-ий" / "-ый" read as one "y":
+            // "Достоевский" -> "Dostoevsky", not "Dostoevskiy".
+            let next_final_short_i = !ukrainian && i + 2 == word.len()
+                && matches!(word[i + 1], 'й' | 'Й') && matches!(lower, 'и' | 'ы');
+            let latin = if next_final_short_i { "y" } else { cyr_letter(lower, initial, ukrainian) };
+            if next_final_short_i { i += 1; }
+            if c.is_uppercase() && !latin.is_empty() {
+                if all_upper {
+                    out.push_str(&latin.to_uppercase());
+                } else {
+                    let mut it = latin.chars();
+                    if let Some(f) = it.next() { out.extend(f.to_uppercase()); }
+                    out.extend(it);
+                }
+            } else {
+                out.push_str(latin);
+            }
+        } else if VI_LETTER_SET.contains(&c) {
+            out.push_str(&strip_vi(c));
+        } else if let Some(base) = fold_letter(c) {
+            out.push_str(&base);
+        } else {
+            out.push(c);
+        }
+        i += 1;
+    }
+    out
+}
+
+/// True if `word` holds a letter Vietnamese does not write: a foreign Latin
+/// letter or any Cyrillic one.
+fn is_foreign_word(word: &[char]) -> bool {
+    word.iter().any(|c: &char| is_cyrillic(*c) || fold_letter(*c).is_some())
+}
+
+/// Rewrite every foreign word in `text` in ASCII letters.
+///
+/// A word holding a foreign Latin letter loses all its accents, Vietnamese
+/// ones included; a Cyrillic word is transliterated; every other word is left
+/// alone. See the module documentation for why the fold is per word.
 ///
 /// Expects NFC input: a decomposed `u` + U+0308 is two characters, neither of
 /// which the fold touches, and the mark would then be dropped later anyway.
@@ -134,11 +247,23 @@ pub fn fold_foreign_letters(text: &str) -> String {
         return text.to_string();
     }
     let mut out = String::with_capacity(text.len());
+    let mut word: Vec<char> = Vec::new();
+    let flush = |word: &mut Vec<char>, out: &mut String| {
+        if is_foreign_word(word) {
+            out.push_str(&fold_word(word));
+        } else {
+            out.extend(word.iter());
+        }
+        word.clear();
+    };
     for c in text.chars() {
-        match fold_letter(c) {
-            Some(base) => out.push_str(&base),
-            None => out.push(c),
+        if c.is_alphabetic() {
+            word.push(c);
+        } else {
+            flush(&mut word, &mut out);
+            out.push(c);
         }
     }
+    flush(&mut word, &mut out);
     out
 }

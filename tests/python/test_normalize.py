@@ -1065,8 +1065,19 @@ FOREIGN_LETTER_CASES = [
     # Chữ có nét gạch/ghép không phân rã được -> tra bảng.
     ("Đường Straße dài 5 km", "đường strasse dài năm ki lô mét"),
     ("Nhà vật lý Ørsted", "nhà vật lý orsted"),
-    # Dấu tiếng Việt trùng hình (ó, á) giữ nguyên; chỉ ő, ź bị fold.
+    # Fold theo TỪ: từ có chữ ngoại (ő) bỏ hết dấu; từ không có (Pál) giữ nguyên.
     ("Nhà toán học Erdős Pál", "nhà toán học erdos pál"),
+    # Fold từng chữ từng để lại "dvorák": á còn nguyên nên từ trông như tiếng
+    # Việt và kéo cả câu tiếng Anh đọc theo âm Việt.
+    ("Nhạc của Dvořák", "nhạc của dvorak"),
+    ("I met Dvořák yesterday.", "i met dvorak yesterday."),
+    ("Thành phố Łódź", "thành phố lodz"),
+    # Chữ Kirin từng bị xoá hẳn ("tôi đọc"); nay chuyển tự theo cách báo chí
+    # tiếng Anh viết.
+    ("Tôi đọc Достоевский", "tôi đọc dostoevsky"),
+    ("Nhạc Шостакович và Чайковский", "nhạc shostakovich và chaykovsky"),
+    ("Ông Горбачёв", "ông gorbachev"),
+    ("Thủ đô Київ", "thủ đô kyiv"),
 ]
 
 
