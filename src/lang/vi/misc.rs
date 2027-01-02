@@ -345,7 +345,7 @@ static RE_HASH_ID: Lazy<Regex> = Lazy::new(|| {
 // figure, never as cardinals. Dot-separated groups are accepted too, since
 // n2w_single filters out non-digits itself.
 static RE_HOTLINE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(tổng đài|hotline|đầu số)\s+(\d{3,8}(?:\.\d{2,6})*)\b").unwrap()
+    Regex::new(r"(?i)\b(tổng đài|hotline|đầu số)\s+(\d{3,8}(?:[.\-–—]\d{2,6})*)\b").unwrap()
 });
 
 fn spell_plate_serie(serie: &str) -> String {
