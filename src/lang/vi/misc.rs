@@ -850,8 +850,10 @@ pub fn expand_temperatures(text: &str) -> String {
 // "TP. Huế", "TP.HCM"); elsewhere it is a ticker or "take profit" and goes to
 // the acronym table. The dot is consumed so it does not read as a sentence
 // end. Capitalised English words that follow a brand ("TP Bank") are excluded.
+// A dot or a space must separate "TP" from the name: run together, "TPP",
+// "TPS" and "TPC" are acronyms of their own, and "TPHCM" is a table entry.
 static RE_TP_CITY: Lazy<FRegex> = Lazy::new(|| {
-    FRegex::new(r"\bTP\.?\s*(?=\p{Lu})(?!(?:Bank|BANK|Group|GROUP|Holdings|Securities|Link)\b)").unwrap()
+    FRegex::new(r"\bTP(?:\.\s*|\s+)(?=\p{Lu})(?!(?:Bank|BANK|Group|GROUP|Holdings|Securities|Link)\b)").unwrap()
 });
 // "CP" means "cổ phần" right after "công ty" / "cty" ("Công ty CP Sữa"); a
 // bare "CP" ("tập đoàn CP") is a name and goes to the acronym table.

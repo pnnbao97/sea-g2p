@@ -1617,7 +1617,7 @@ TOWER	word
 TP	en
 TPC	en
 TPHCM	expand	thành phố hồ chí minh
-TPHP	en
+TPHP	expand	thành phố hải phòng
 TPP	en
 TPS	en
 TQLC	expand	thuỷ quân lục chiến
@@ -1916,7 +1916,6 @@ ZANU	word
 ZIM	en
 ZS	en
 ZTE	en
-ÁVH	vi
 ÂL	expand	âm lịch
 ĐCS	expand	đảng cộng sản
 ĐCSTQ	expand	đảng cộng sản trung quốc
@@ -1931,4 +1930,3 @@ ZTE	en
 ĐTQG	expand	đội tuyển quốc gia
 ĐVHC	expand	đơn vị hành chính
 ƯCLN	expand	ước chung lớn nhất
-ỨCHDH	vi
