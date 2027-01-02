@@ -18,7 +18,7 @@
 # context matches.
 #
 # Tokens not listed: four letters or more that read as a word are read as a
-# word; anything else is spelled with English letter names.
+# word; anything else is spelled with Vietnamese letter names.
 AA	en
 AAA	en
 AAH	en
@@ -26,6 +26,7 @@ AAM	en
 AAN	en
 AAT	en
 AAV	en
+ABBA	word
 ABC	vi
 ABR	en
 ABS	en
@@ -38,27 +39,33 @@ ACE	word
 ACET	en
 ACG	en
 ACL	en
+ACLU	en
 ACNOS	word
 ACS	en
 AD	en
 ADC	en
 ADG	en
+ADHD	en
 ADP	en
 ADS	en
+ADSL	en
 ADV	en
 AEON	word
 AES	en
+AESA	word
 AFC	en
 AFK	en
 AGF	en
 AGG	en
 AGR	en
+AGSS	en
 AGX	en
 AHA	en
 AHP	en
 AI	en
 AIA	en
 AIC	en
+AIESEC	word
 AIG	en
 AIH	en
 AIS	en
@@ -74,6 +81,7 @@ AML	en
 AMOLED	word
 AMS	en
 ANC	en
+ANTM	en
 ANZ	en
 APC	en
 APEC	word
@@ -91,17 +99,24 @@ AQUA	word
 AR	en
 ARK	en
 ARM	word
+ARPANET	word
 ART	word
 ARTEX	word
 AS	en
+ASCII	word
 ASEAN	word
 ASIAD	fixed	a si át
+ASIC	word
 ASP	en
 AST	en
+ASTM	en
 ASUS	word
 ATEEZ	word
 ATG	en
+ATGM	en
 ATM	en
+ATNĐ	expand	áp thấp nhiệt đới
+ATSC	en
 ATVNCG	en
 AULA	word
 AVG	en
@@ -109,7 +124,9 @@ AWS	en
 AZA	en
 BABYMONSTER	fixed	baby monster
 BAF	en
+BAFTA	word
 BAL	en
+BASF	en
 BB	en
 BBH	en
 BBM	en
@@ -120,16 +137,22 @@ BCB	en
 BCC	en
 BCE	en
 BCF	en
+BCNN	expand	bội chung nhỏ nhất
 BCP	en
 BCR	en
 BCV	en
 BDG	en
+BDSM	en
 BDT	en
 BDW	en
 BED	word
 BEL	en
+BFCA	en
+BGDĐT	expand	bộ giáo dục và đào tạo
 BGE	en
+BGK	expand	ban giám khảo
 BGM	en
+BGTVT	expand	bộ giao thông vận tải
 BGW	en
 BHA	en
 BHC	en
@@ -143,10 +166,12 @@ BIC	en
 BIDV	en
 BIGBANG	fixed	big bang
 BIO	en
+BIOS	word
 BIS	en
 BKAV	en
 BKC	en
 BKG	en
+BKHĐT	expand	bộ kế hoạch và đầu tư
 BLACKPINK	word
 BLF	en
 BLI	en
@@ -161,7 +186,9 @@ BMJ	en
 BMK	en
 BMV	en
 BMW	en
+BNV	expand	bộ nội vụ
 BNW	en
+BOAC	en
 BOT	en
 BPC	en
 BQB	en
@@ -185,14 +212,18 @@ BTD	en
 BTG	en
 BTH	en
 BTN	en
+BTOB	fixed	__start_en__b to b__end_en__
 BTP	en
 BTS	en
 BTT	en
+BTTTT	expand	bộ thông tin và truyền thông
 BTU	en
 BTV	vi
 BTW	en
 BV	expand	bệnh viện
 BVG	en
+BVHTT	expand	bộ văn hoá thông tin
+BVHTTDL	expand	bộ văn hoá thể thao và du lịch
 BVL	en
 BVN	en
 BVS	en
@@ -203,6 +234,9 @@ BWF	en
 BWS	en
 BXH	en
 BYD	en
+BYT	expand	bộ y tế
+BĐ	vi
+BĐQ	vi
 CAC	en
 CAD	en
 CAEX	en
@@ -211,6 +245,7 @@ CAMON	word
 CAN	en
 CAP	en
 CAR	word
+CARICOM	word
 CASE	word
 CAT	en
 CBD	en
@@ -228,11 +263,14 @@ CCT	en
 CCV	en
 CDC	en
 CDG	en
+CDMA	en
 CDO	en
 CDP	en
 CDR	en
 CE	en
 CEO	en
+CERN	word
+CEST	en
 CET	en
 CEX	en
 CF	en
@@ -245,9 +283,16 @@ CGV	en
 CHARGING	word
 CHARLES	word
 CHC	en
+CHDC	expand	cộng hoà dân chủ
+CHDCND	expand	cộng hoà dân chủ nhân dân
+CHLB	expand	cộng hoà liên bang
+CHND	expand	cộng hoà nhân dân
 CHOICE	word
 CHOWA	word
+CHQS	expand	chỉ huy quân sự
 CHS	en
+CHXHCN	expand	cộng hoà xã hội chủ nghĩa
+CHXHCNXV	expand	cộng hoà xã hội chủ nghĩa xô viết
 CIA	en
 CID	en
 CIG	en
@@ -272,16 +317,24 @@ CMI	en
 CMK	en
 CMN	en
 CMND	expand	chứng minh nhân dân
+CMOS	en
 CMS	en
 CMV	en
 CMW	en
 CMX	en
+CMYK	en
 CN	en
 CNA	en
+CNBC	en
+CNBLUE	fixed	__start_en__c n blue__end_en__
 CNC	en
 CNG	en
 CNN	en
+CNQTH	vi
+CONCACAF	word
+CONMEBOL	word
 COO	en
+COPD	en
 COROS	word
 CP	en
 CPA	en
@@ -289,20 +342,28 @@ CPC	en
 CPH	en
 CPI	en
 CPM	en
+CPSU	en
+CPUSA	en
 CQN	en
 CQT	en
 CRC	en
 CRE	en
+CRISPR	word
 CRM	en
 CRV	en
+CSDL	expand	cơ sở dữ liệu
 CSGT	expand	cảnh sát giao thông
 CSKH	expand	chăm sóc khách hàng
 CST	en
 CSV	en
+CSVN	expand	cộng sản việt nam
+CSĐT	vi
 CT	en
 CTB	en
+CTCP	expand	công ty cổ phần
 CTI	en
 CTL	en
+CTN	vi
 CTO	en
 CTP	en
 CTR	en
@@ -313,14 +374,18 @@ CTW	en
 CV	en
 CVN	en
 CVT	en
+CWGC	en
+CĐ	expand	cao đẳng
 DAC	en
 DAD	en
 DAE	en
 DAG	en
 DAH	en
 DANGHONGHAI	fixed	đặng hồng hải
+DARPA	word
 DAS	en
 DAT	en
+DBMS	en
 DBT	en
 DBV	en
 DCF	en
@@ -340,12 +405,14 @@ DFC	en
 DFF	en
 DGT	en
 DHC	en
+DHCP	en
 DHD	en
 DHM	en
 DHP	en
 DHT	en
 DIC	en
 DID	en
+DIFC	en
 DIH	en
 DINO	word
 DJ	en
@@ -382,7 +449,9 @@ DPH	en
 DPM	en
 DPP	en
 DPR	en
+DPRK	en
 DPS	en
+DRAM	en
 DRC	en
 DRG	en
 DRH	en
@@ -394,6 +463,7 @@ DSD	en
 DSE	en
 DSG	en
 DSH	en
+DSLR	en
 DSP	en
 DST	en
 DT	en
@@ -418,16 +488,19 @@ DXL	en
 DXP	en
 DXV	en
 EA	en
+EADS	en
 EBD	en
 EBS	en
 EC	en
 ECG	en
 ECI	en
 ECO	word
+ECOWAS	word
 EDC	en
 EDGE	word
 EDX	en
 EEG	en
+EFTA	word
 EGL	en
 EIC	en
 EID	en
@@ -449,7 +522,9 @@ EVA	en
 EVN	en
 EVNHCMC	fixed	__start_en__e v n h c m c__end_en__
 EVS	en
+EXID	en
 EZVIZ	word
+FARC	word
 FBC	en
 FC	en
 FCC	en
@@ -461,26 +536,34 @@ FGL	en
 FHD	en
 FHN	en
 FI	en
+FIBA	word
 FIC	en
 FID	en
+FIDE	word
 FIFA	word
+FIGC	en
+FINA	word
 FIR	en
 FIT	word
 FITO	word
+FIVB	en
 FLC	en
 FM	en
 FOC	en
 FOMO	word
+FPGA	en
 FPS	en
 FPT	en
 FPTS	en
 FRC	en
+FRELIMO	word
 FRM	en
 FRT	en
 FSO	en
 FTI	en
 FTM	en
 FTS	en
+FTSE	fixed	__start_en__footsie__end_en__
 FTU	en
 FUD	en
 FUEBFVND	en
@@ -495,9 +578,11 @@ FUETPVND	en
 FUEVFVND	en
 FUTA	fixed	phu ta
 FWD	en
+GABA	word
 GAC	en
 GAM	en
 GAN	word
+GATT	word
 GB	fixed	gi ga bai
 GCB	en
 GCF	en
@@ -511,16 +596,20 @@ GER	en
 GG	en
 GGG	en
 GHC	en
+GHPGVN	expand	giáo hội phật giáo việt nam
+GHPGVNTN	expand	giáo hội phật giáo việt nam thống nhất
 GIC	en
 GKM	en
 GL	en
 GLC	en
+GLONASS	word
 GLT	en
 GLW	en
 GM	en
 GMAT	word
 GMC	en
 GMH	en
+GMMTV	en
 GMX	en
 GND	en
 GO	word
@@ -528,6 +617,7 @@ GOAT	word
 GOOJODOQ	en
 GPA	en
 GPC	en
+GPRS	en
 GPS	en
 GPX	en
 GRE	en
@@ -535,6 +625,7 @@ GRWM	en
 GS	expand	giáo sư
 GSM	en
 GSP	en
+GSSP	en
 GT	en
 GTA	en
 GTD	en
@@ -544,7 +635,11 @@ GTT	en
 GTVT	expand	giao thông vận tải
 GTX	en
 GVT	en
+GĐ	vi
+GĐPT	expand	gia đình phật tử
+GĐPTVN	expand	gia đình phật tử việt nam
 HAD	en
+HAGL	expand	hoàng anh gia lai
 HAM	en
 HAR	en
 HAT	en
@@ -561,12 +656,16 @@ HCI	en
 HCM	expand	hồ chí minh
 HCMC	en
 HCT	en
+HCĐ	vi
+HCĐG	vi
 HD	en
 HDA	en
 HDM	en
 HDMI	en
+HDND	expand	hội đồng nhân dân
 HDP	en
 HDR	en
+HDTV	en
 HDW	en
 HEAD	word
 HEATTECH	word
@@ -575,6 +674,7 @@ HEJ	en
 HEP	en
 HES	en
 HEV	en
+HEVC	en
 HFB	en
 HFC	en
 HFX	en
@@ -591,6 +691,7 @@ HII	en
 HIO	en
 HJS	en
 HKB	en
+HKFA	en
 HKT	en
 HLA	en
 HLB	en
@@ -599,7 +700,9 @@ HLS	en
 HLT	en
 HLV	expand	huấn luyện viên
 HLY	en
+HMAS	en
 HMC	en
+HMCS	en
 HMD	en
 HMG	en
 HMR	en
@@ -609,6 +712,7 @@ HND	en
 HNF	en
 HNG	en
 HNI	en
+HNLMS	en
 HNP	en
 HNR	en
 HODL	en
@@ -635,6 +739,7 @@ HRC	en
 HS	en
 HSBC	en
 HSC	en
+HSDPA	en
 HSK	en
 HSL	en
 HSP	en
@@ -650,6 +755,7 @@ HTN	en
 HTP	en
 HTT	en
 HTTP	en
+HTTPS	en
 HTV	vi
 HTVC	vi
 HTX	expand	hợp tác xã
@@ -664,15 +770,33 @@ HVX	en
 HW	en
 HWS	en
 HX	en
+HĐBA	expand	hội đồng bảo an
+HĐBT	expand	hội đồng bộ trưởng
+HĐH	expand	hệ điều hành
+HĐND	expand	hội đồng nhân dân
+HĐTV	expand	hội đồng thành viên
+HĐXX	expand	hội đồng xét xử
+IAAF	en
+IARC	en
+IATA	word
 IBD	en
+ICAO	word
+ICBC	en
+ICBM	en
 ICC	en
+ICCS	en
 ICF	en
 ICG	en
 ICI	en
+ICIJ	en
 ICN	en
 ICO	en
 ICON	word
+ICRC	en
+ICSU	en
 ICT	en
+ICTY	en
+ICZN	en
 ID	en
 IDC	en
 IDECAF	word
@@ -682,7 +806,12 @@ IDO	en
 IDP	en
 IDV	en
 IEC	en
+IEEE	en
 IELTS	word
+IETF	en
+IFAB	en
+IFFHS	en
+IFPI	en
 IHG	en
 IJC	en
 IKEA	word
@@ -690,20 +819,29 @@ ILA	en
 ILB	en
 ILC	en
 ILS	en
+IMAP	word
+IMAX	word
+IMDB	en
 IME	en
+IMEI	word
 IMOU	word
 IN	en
 INC	en
 INN	en
 INSEE	word
+INTP	en
 IP	en
 IPL	en
 IPO	en
+IPTV	en
 IQ	en
 IRIS	word
 IRL	en
+IRST	en
+ISDN	en
 ISG	en
 ISH	en
+ISSN	en
 IST	en
 IT	en
 ITA	en
@@ -711,15 +849,23 @@ ITL	en
 ITM	en
 ITO	en
 ITS	en
+ITTF	en
 IU	en
+IUPAC	word
 IV	vi
 IZC	en
 JACCS	en
 JBL	en
 JCB	en
+JDAM	en
 JLL	en
 JLPT	en
+JMSDF	en
 JOS	en
+JSDF	en
+JSTOR	fixed	__start_en__j stor__end_en__
+JTBC	en
+JTWC	en
 JVC	en
 JW	en
 JYSK	en
@@ -727,6 +873,7 @@ KAI	en
 KB	fixed	ki lô bai
 KCB	en
 KCN	expand	khu công nghiệp
+KCNA	en
 KDC	expand	khu dân cư
 KDL	expand	khu du lịch
 KDT	en
@@ -735,14 +882,17 @@ KFC	en
 KGM	en
 KHD	en
 KHG	en
+KHKT	expand	khoa học kỹ thuật
 KHS	en
 KHW	en
 KHX	en
+KHXH	expand	khoa học xã hội
 KIP	en
 KIS	en
 KMS	en
 KMT	en
 KN	en
+KNVB	en
 KOSMIK	word
 KPF	en
 KPI	en
@@ -750,6 +900,7 @@ KR	en
 KSB	en
 KSD	en
 KSQ	en
+KST	en
 KSV	en
 KTC	en
 KTL	en
@@ -764,10 +915,12 @@ KĐT	expand	khu đô thị
 LA	en
 LAB	word
 LAI	en
+LAPD	en
 LAW	en
 LBE	en
 LBM	en
 LCD	en
+LCDB	vi
 LCM	en
 LCP	en
 LD	en
@@ -778,9 +931,12 @@ LEC	en
 LED	word
 LEHA	word
 LG	en
+LGBTI	en
+LGBTQ	en
 LGC	en
 LGL	en
 LHC	en
+LHP	expand	liên hoan phim
 LIG	en
 LIX	en
 LKW	en
@@ -798,12 +954,18 @@ LQN	en
 LSG	en
 LTC	en
 LTE	en
+LTTE	en
 LTV	en
 LUT	en
+LVMH	en
 LX	en
+LĐ	vi
+LĐBĐVN	expand	liên đoàn bóng đá việt nam
 MAC	word
 MACD	en
+MACV	en
 MALL	word
+MATLAB	word
 MAX	word
 MB	en
 MBN	en
@@ -820,6 +982,7 @@ MDA	en
 MDC	en
 MDF	en
 MDG	en
+MDMA	en
 MEC	en
 MED	en
 MEDIC	word
@@ -838,6 +1001,8 @@ MIDORI	word
 MIE	en
 MIG	en
 MIK	en
+MIME	word
+MIRV	word
 MISA	fixed	mi sa
 MIX	word
 MKV	en
@@ -846,20 +1011,25 @@ MLC	en
 MLS	en
 MM	fixed	mi li mét
 MML	en
+MMORPG	en
 MMR	en
 MND	en
 MOBILE	word
 MOMENTUM	word
 MOMO	fixed	mô mô
 MONO	word
+MPAA	en
+MPLS	en
 MPY	en
 MQB	en
 MQN	en
 MRI	en
 MSB	en
+MSDN	en
 MSH	en
 MSI	en
 MSIG	en
+MSNBC	en
 MSR	en
 MTA	en
 MTB	en
@@ -877,11 +1047,16 @@ MVC	en
 MVP	en
 MX	en
 MZG	en
+NAACP	en
 NAC	en
+NADH	en
+NADPH	en
+NAFTA	word
 NAN	en
 NAP	en
 NARS	word
 NAS	en
+NASCAR	word
 NAU	en
 NAV	en
 NAW	en
@@ -894,6 +1069,7 @@ NBP	en
 NBT	en
 NBW	en
 NC	en
+NCAA	en
 NCB	en
 NCG	en
 NCS	en
@@ -911,31 +1087,46 @@ NEWTATCO	word
 NFC	en
 NFT	en
 NGC	en
+NGND	expand	nhà giáo nhân dân
+NGƯT	expand	nhà giáo ưu tú
 NHC	en
 NHD	en
 NHH	en
 NHK	en
+NHNN	expand	ngân hàng nhà nước
 NHT	en
 NHV	en
 NICU	word
 NJC	en
 NLS	en
+NMDA	en
 NNC	en
 NNT	en
+NOAA	en
 NOLOVENOLIFE	fixed	no love no life
+NORAD	word
 NOS	en
 NOW	word
+NQ	expand	nghị quyết
 NQB	en
 NQN	en
 NSG	en
 NSH	en
 NSL	en
+NSND	expand	nghệ sĩ nhân dân
 NSS	en
 NST	en
+NSUT	expand	nghệ sĩ ưu tú
+NSYNC	fixed	__start_en__n sync__end_en__
+NSƯT	expand	nghệ sĩ ưu tú
 NTC	en
 NTF	en
+NTFS	en
 NTH	en
+NTK	vi
 NTL	en
+NTSB	en
+NTSC	en
 NTT	en
 NTW	en
 NUE	en
@@ -946,9 +1137,14 @@ NVX	en
 NWT	en
 NXB	expand	nhà xuất bản
 NY	en
+NYPD	en
+NYSE	en
+NĐ	expand	nghị định
 OCB	en
 OCH	en
+OCLC	en
 OG	en
+OHPC	en
 OIL	word
 OK	fixed	ô kê
 OKX	en
@@ -963,7 +1159,9 @@ OPC	en
 OPES	word
 OPPO	word
 ORS	en
+OSCE	en
 OSMO	word
+OSPF	en
 OST	en
 OT	en
 OTC	en
@@ -974,6 +1172,7 @@ PACE	word
 PAI	en
 PAN	word
 PAP	en
+PARC	word
 PARKROYAL	fixed	park royal
 PAS	en
 PAT	en
@@ -984,6 +1183,7 @@ PCC	en
 PCE	en
 PCF	en
 PCG	en
+PCGN	en
 PCH	en
 PCM	en
 PCT	en
@@ -993,11 +1193,13 @@ PDB	en
 PDC	en
 PDF	en
 PDN	en
+PDPA	en
 PDV	en
 PEN	word
 PEQ	en
 PET	word
 PFL	en
+PFLP	en
 PG	en
 PGD	en
 PGN	en
@@ -1018,6 +1220,7 @@ PJC	en
 PJICO	en
 PJS	en
 PJT	en
+PLAAF	en
 PLC	en
 PLE	en
 PLO	en
@@ -1026,6 +1229,7 @@ PLUS	word
 PM	en
 PMB	en
 PMG	en
+PMID	en
 PMJ	en
 PMP	en
 PMPL	en
@@ -1042,6 +1246,7 @@ POCO	word
 POM	en
 POPS	word
 POS	word
+POSIX	word
 POT	en
 POV	en
 POVA	word
@@ -1062,7 +1267,9 @@ PSC	en
 PSD	en
 PSE	en
 PSL	en
+PSMS	en
 PSN	en
+PSOE	en
 PSP	en
 PSV	en
 PSW	en
@@ -1074,10 +1281,13 @@ PTH	en
 PTI	en
 PTL	en
 PTM	en
+PTNT	expand	phát triển nông thôn
 PTO	en
 PTP	en
 PTS	en
+PTSD	en
 PTT	en
+PTTK	vi
 PTV	en
 PTX	en
 PUBG	en
@@ -1090,6 +1300,7 @@ PVH	en
 PVI	en
 PVL	en
 PVM	en
+PVN	vi
 PVO	en
 PVOIL	fixed	__start_en__p v__end_en__ oil
 PVP	en
@@ -1099,6 +1310,7 @@ PVV	en
 PVY	en
 PWA	en
 PWS	en
+PWYW	en
 PXA	en
 PXI	en
 PXL	en
@@ -1109,10 +1321,13 @@ QA	en
 QBS	en
 QC	en
 QCC	en
+QCVN	expand	quy chuẩn việt nam
 QCY	en
+QH	expand	quốc hội
 QHD	en
 QHW	en
 QLED	en
+QLVNCH	expand	quân lực việt nam cộng hoà
 QNC	en
 QNED	en
 QNT	en
@@ -1124,40 +1339,55 @@ QSP	en
 QST	en
 QTC	en
 QTV	en
+QWERTY	word
+QĐHK	vi
+QĐNDVN	expand	quân đội nhân dân việt nam
+QĐNS	vi
+RAAF	en
 RAL	en
 RAM	word
 RAT	en
 RAW	word
 RB	en
 RBC	en
+RCAF	en
 RCC	en
 RCL	en
+RCTV	en
 RED	word
 REPI	word
+RFID	en
 RGB	en
 RGG	en
+RIAA	en
 RIC	en
+RISC	word
 RIVF	en
 RM	en
 RMH	en
 RMIT	en
 RNG	en
 ROAS	en
+ROCS	en
 ROG	word
 RON	word
 RP	en
 RS	en
 RSI	en
+RSSSF	en
 RSVP	en
 RSX	en
 RT	en
 RTB	en
+RTHK	en
+RTSP	en
 RX	en
 SA	en
 SAC	en
 SAHA	word
 SAL	en
 SAM	en
+SATA	word
 SBB	en
 SBD	en
 SBL	en
@@ -1184,10 +1414,12 @@ SDG	en
 SDK	en
 SDN	en
 SDT	en
+SDTV	en
 SDU	en
 SDV	en
 SDY	en
 SE	en
+SEATO	word
 SED	en
 SEVENTEEN	word
 SFC	en
@@ -1222,12 +1454,15 @@ SKH	en
 SKN	en
 SKU	en
 SKV	en
+SLBM	en
 SLD	en
+SLNA	vi
 SM	en
 SMA	en
 SMB	en
 SMBC	en
 SMN	en
+SMTP	en
 SNC	en
 SNSD	en
 SOCO	word
@@ -1235,6 +1470,7 @@ SOL	en
 SOOBIN	word
 SOP	en
 SORA	word
+SPARC	word
 SPARK	word
 SPB	en
 SPC	en
@@ -1246,6 +1482,8 @@ SPM	en
 SPV	en
 SPX	en
 SRA	en
+SRAM	en
+SSBN	en
 SSC	en
 SSD	en
 SSERAFIM	fixed	le sserafim
@@ -1271,8 +1509,10 @@ SVG	en
 SVH	en
 SVT	en
 SVĐ	expand	sân vận động
+SWAPO	word
 SWC	en
 SWE	en
+SXSW	en
 SYM	en
 SZB	en
 SZC	en
@@ -1288,14 +1528,20 @@ TBR	en
 TBW	en
 TC	en
 TCBS	en
+TCCB	expand	tổ chức cán bộ
+TCCP	vi
+TCE	vi
 TCEX	en
+TCFA	en
 TCG	en
 TCH	en
 TCL	en
 TCM	en
+TCN	expand	trước công nguyên
 TCO	en
 TCR	en
 TCT	en
+TCVN	expand	tiêu chuẩn việt nam
 TCW	en
 TD	en
 TDB	en
@@ -1330,6 +1576,7 @@ THVL	vi
 THW	en
 THĐT	vi
 TIE	en
+TIFF	word
 TIG	en
 TJC	en
 TKA	en
@@ -1340,6 +1587,7 @@ TLH	en
 TLP	en
 TMA	en
 TMB	en
+TMCP	expand	thương mại cổ phần
 TMG	en
 TMP	en
 TMRW	en
@@ -1349,6 +1597,9 @@ TMX	en
 TNA	en
 TNB	en
 TNC	en
+TNCD	vi
+TNCS	vi
+TNCT	vi
 TNEX	en
 TNH	en
 TNP	en
@@ -1369,6 +1620,7 @@ TPHCM	expand	thành phố hồ chí minh
 TPHP	en
 TPP	en
 TPS	en
+TQLC	expand	thuỷ quân lục chiến
 TQW	en
 TRC	en
 TRS	en
@@ -1379,6 +1631,7 @@ TSD	en
 TSG	en
 TSH	en
 TSJ	en
+TSKH	expand	tiến sĩ khoa học
 TST	en
 TT	en
 TTA	en
@@ -1392,6 +1645,7 @@ TTN	en
 TTS	en
 TTT	en
 TTTM	expand	trung tâm thương mại
+TTXVN	expand	thông tấn xã việt nam
 TTZ	en
 TUF	en
 TUG	en
@@ -1403,6 +1657,8 @@ TVL	en
 TVM	en
 TVS	en
 TVT	en
+TVXQ	en
+TWCMN	vi
 TWG	en
 TWICE	word
 TWS	en
@@ -1411,7 +1667,10 @@ TXM	en
 TXT	en
 TYA	en
 TĐC	expand	tái định cư
+TĐCS	vi
+TƯ	expand	trung ương
 UAE	expand	u a e
+UBKT	expand	uỷ ban kiểm tra
 UBND	expand	uỷ ban nhân dân
 UCT	en
 UDC	en
@@ -1427,16 +1686,28 @@ UIC	en
 ULG	en
 ULT	en
 UMC	en
+UMTS	en
+UNCLOS	word
 UNI	en
 UNIS	word
+UNITA	word
+UNTAC	word
 UOB	en
 UPC	en
 UPS	en
 URC	en
+USAAF	en
+USAF	en
 USB	en
 USC	en
 USD	en
+USDA	en
+USGS	en
+USMC	en
+USNS	en
 USP	en
+USSR	en
+USTA	en
 UTT	en
 UV	en
 UXC	en
@@ -1454,6 +1725,7 @@ VCB	en
 VCBS	en
 VCC	en
 VCCA	en
+VCCI	vi
 VCE	en
 VCK	en
 VCM	en
@@ -1471,11 +1743,14 @@ VDP	en
 VDS	en
 VDT	en
 VEC	en
+VEGF	en
 VESA	word
 VET	en
 VETC	en
 VF	en
+VFA	vi
 VFC	en
+VFF	vi
 VFG	en
 VFM	en
 VFR	en
@@ -1493,6 +1768,7 @@ VHF	en
 VHG	en
 VHH	en
 VHL	en
+VHTT	expand	văn hoá thông tin
 VIB	en
 VIC	en
 VIFA	word
@@ -1506,9 +1782,12 @@ VITM	en
 VIW	en
 VIX	en
 VIXEX	word
+VIXX	word
 VKC	en
+VKSTC	expand	viện kiểm sát tối cao
 VKVKD	en
 VLA	en
+VLAN	en
 VLB	en
 VLC	en
 VLG	en
@@ -1516,6 +1795,7 @@ VLP	en
 VLS	en
 VLSP	en
 VLW	en
+VLXD	expand	vật liệu xây dựng
 VMA	en
 VMD	en
 VMG	en
@@ -1523,6 +1803,9 @@ VMS	en
 VMT	en
 VN	expand	việt nam
 VNA	en
+VNCH	expand	việt nam cộng hoà
+VND	expand	việt nam đồng
+VNDCCH	expand	việt nam dân chủ cộng hoà
 VNDIAMOND	fixed	__start_en__v n__end_en__ diamond
 VNE	en
 VNFINLEAD	fixed	__start_en__v n__end_en__ fin lead
@@ -1534,11 +1817,13 @@ VNL	en
 VNM	en
 VNP	en
 VNPT	en
+VNQDĐ	expand	việt nam quốc dân đảng
 VNS	en
 VNSKY	fixed	__start_en__v n__end_en__ sky
 VNT	en
 VNX	en
 VNY	en
+VNĐ	expand	việt nam đồng
 VOD	en
 VOV	vi
 VOVTV	fixed	vê ô vê __start_en__t v__end_en__
@@ -1546,12 +1831,14 @@ VPA	en
 VPB	en
 VPC	en
 VPD	en
+VPF	vi
 VPH	en
 VPN	en
 VPS	en
 VPW	en
 VPX	en
 VQC	en
+VQG	expand	vườn quốc gia
 VR	en
 VRB	en
 VRC	en
@@ -1592,16 +1879,21 @@ WF	en
 WFH	en
 WHO	vi
 WIFI	word
+WJSN	en
 WON	en
 WPS	en
 WSB	en
 WTC	en
 WTO	vi
+WWDC	en
 WWE	en
+WWII	fixed	__start_en__world war two__end_en__
 XDH	en
 XDR	en
 XGIMI	en
 XHC	en
+XHCN	expand	xã hội chủ nghĩa
+XHTML	en
 XL	vi
 XLV	en
 XMC	en
@@ -1611,16 +1903,32 @@ XPH	en
 XPS	en
 XR	en
 XS	en
+XSKT	expand	xổ số kiến thiết
 XXL	vi
 XXXL	vi
 YBM	en
 YHCT	expand	y học cổ truyền
 YOASOBI	word
+YSCC	vi
 YSL	en
 YTC	en
+ZANU	word
 ZIM	en
 ZS	en
 ZTE	en
+ÁVH	vi
+ÂL	expand	âm lịch
+ĐCS	expand	đảng cộng sản
+ĐCSTQ	expand	đảng cộng sản trung quốc
+ĐCSVN	expand	đảng cộng sản việt nam
 ĐH	expand	đại học
 ĐHQG	expand	đại học quốc gia
 ĐHQGHN	expand	đại học quốc gia hà nội
+ĐHSP	expand	đại học sư phạm
+ĐKZ	vi
+ĐTHDH	vi
+ĐTM	expand	đánh giá tác động môi trường
+ĐTQG	expand	đội tuyển quốc gia
+ĐVHC	expand	đơn vị hành chính
+ƯCLN	expand	ước chung lớn nhất
+ỨCHDH	vi

@@ -116,3 +116,23 @@ def test_caps_headline_reads_as_words(norm, text, expected):
 ])
 def test_caps_run_rule_leaves_acronyms(norm, text, expected):
     assert norm.normalize(text) == expected
+
+
+# Entries added from the all-caps tokens of Vietnamese Wikipedia, one or more
+# per reading mode.
+@pytest.mark.parametrize("text,expected", [
+    ("năm 200 TCN", "năm hai trăm trước công nguyên"),
+    ("theo NĐ mới", "theo nghị định mới"),
+    ("NSND Lan Hương", "nghệ sĩ nhân dân lan hương"),
+    ("ngày 5 tháng Giêng ÂL", "ngày năm tháng giêng âm lịch"),
+    ("thời VNCH", "thời việt nam cộng hoà"),
+    ("nước CHXHCN", "nước cộng hoà xã hội chủ nghĩa"),
+    ("ngân hàng TMCP", "ngân hàng thương mại cổ phần"),
+    ("theo TCVN", "theo tiêu chuẩn việt nam"),
+    ("mã ISSN", "mã <en>i s s n</en>"),
+    ("giao thức DHCP", "giao thức <en>d h c p</en>"),
+    ("kiến trúc RISC", "kiến trúc risc"),
+    ("sau WWII", "sau <en>world war two</en>"),
+])
+def test_wikipedia_acronym_entries(norm, text, expected):
+    assert norm.normalize(text) == expected
