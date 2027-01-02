@@ -79,5 +79,6 @@ python-source = "python"
 features = ["pyo3/extension-module"]
 
 include = [
-    { path = "python/sea_g2p/sea_g2p.bin", format = ["wheel", "sdist"] }
+    { path = "python/sea_g2p/sea_g2p.bin", format = ["wheel", "sdist"] },
+    { path = "python/sea_g2p/en_g2p.bin", format = ["wheel", "sdist"] }
 ]

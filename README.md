@@ -171,8 +171,8 @@ rules. That matters more than it sounds: two implementations of Vietnamese
 normalisation drift apart the first time either one is corrected, and the drift
 shows up as a mispronunciation nobody can trace.
 
-Take `libsea_g2p_rs.{so,dylib}` / `sea_g2p_rs.dll`, `sea_g2p.h` and the
-`sea_g2p.bin` dictionary from a
+Take `libsea_g2p_rs.{so,dylib}` / `sea_g2p_rs.dll`, `sea_g2p.h`, the
+`sea_g2p.bin` dictionary and the `en_g2p.bin` English model from a
 [release](https://github.com/pnnbao97/sea-g2p/releases) — a C host needs no pip
 install — or build the library yourself:
 
@@ -181,8 +181,10 @@ cargo build --release --no-default-features --features capi
 # target/release/{libsea_g2p_rs.so | sea_g2p_rs.dll | libsea_g2p_rs.dylib}
 ```
 
-Building from a checkout, the dictionary is already there:
-`python/sea_g2p/sea_g2p.bin`.
+Building from a checkout, both files are already there:
+`python/sea_g2p/sea_g2p.bin` and `python/sea_g2p/en_g2p.bin`. Keep
+`en_g2p.bin` in the same folder as `sea_g2p.bin`. It is optional: without it,
+English words the dictionary lacks fall back to the older dictionary split.
 
 ```c
 #include "sea_g2p.h"
@@ -231,6 +233,12 @@ wheels are built exactly as before.
 - **Smart Normalization**: Staged pipelines per language — 17 stages for
   Vietnamese (numbers, dates, units, formulas, technical terms), 8 for Thai
   (Thai digits ๐-๙, Buddhist-era dates, `ๆ` repetition, abbreviation table).
+- **English words the dictionary lacks**: read by a small character-level
+  transformer (5.6 M parameters, 5.7 MB as int8) trained on the dictionary's
+  own English pronunciations. On unseen words it gets 6.0 % wrong (1.8 % of
+  phonemes). It uses greedy decoding with no sampling, so a word always reads
+  the same way. It runs on the CPU in pure Rust, with no ML runtime, in about
+  10 ms per word, and only for words that are not in the dictionary.
 - **Thai word segmentation**: no-space script handled with a 91,865-word
   dictionary and a unigram-cost dynamic program; boundary F1 0.987 against
   PyThaiNLP `newmm`.
@@ -285,7 +293,7 @@ SEA-G2P is designed for maximum performance in production environments:
 | `src/lang/en/` | English frequency wordlist used to settle ambiguous splits |
 | `src/lang/th/` | Thai normalizer, segmenter, rule-based G2P, number-to-words |
 | `src/lang/id/` | Indonesian normalizer, rule-based G2P, number-to-words |
-| `src/g2p/` | the shared engine for Latin-script text |
+| `src/g2p/` | the shared engine for Latin-script text; `neural.rs` runs the English model |
 | `tests/` | `*.rs` integration tests and `python/` end-to-end tests |
 
 For the binary format specification, see [src/core/dict.rs](src/core/dict.rs).

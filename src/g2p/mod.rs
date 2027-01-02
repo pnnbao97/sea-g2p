@@ -17,6 +17,21 @@
 //! spelled-out fallback or a junk fragment. Ties are broken by preferring more
 //! genuine English words, then the rightmost-longest split, then fewer pieces —
 //! which is what makes "fine tune" win over "fin etune".
+//!
+//! # The neural model comes first
+//!
+//! An unknown token written only in ASCII letters goes to the character-level
+//! model in [`neural`] before any splitting. Splitting can only glue together
+//! pieces that are themselves in the dictionary, and a name it has never seen
+//! comes out as unrelated fragments ("samtron" -> "sam tron" read as two
+//! Vietnamese syllables, "thiomersal" -> "ti omers al"); the model reads the
+//! whole word by English spelling rules instead ("newsfront", "sacombank",
+//! "vpbank" included). `segment_oov` remains the fallback for tokens the model
+//! cannot take — Vietnamese letters, words longer than 24 letters —
+//! and for an engine running without the model file. The model lives in
+//! `en_g2p.bin` beside the dictionary.
+
+pub mod neural;
 
 use std::io;
 use regex::Regex;
@@ -114,6 +129,12 @@ pub struct G2PEngine {
     /// Cache of `segment_oov` results, keyed by "{word}_{lang}". A `None` value
     /// records that the word could not be segmented, so the work is not repeated.
     segmentation_cache: RwLock<HashMap<String, Option<String>>>,
+    /// Path of `en_g2p.bin`, next to the dictionary.
+    neural_path: String,
+    /// The model, loaded on first use: most texts never need it. `None` inside
+    /// means the file is absent or unreadable, and the engine runs without it.
+    neural: std::sync::OnceLock<Option<neural::NeuralG2P>>,
+    neural_cache: RwLock<HashMap<String, Option<String>>>,
 }
 
 impl G2PEngine {
@@ -125,7 +146,28 @@ impl G2PEngine {
             missing_merged: RwLock::new(std::collections::HashSet::new()),
             missing_common: RwLock::new(std::collections::HashSet::new()),
             segmentation_cache: RwLock::new(HashMap::with_capacity(512)),
+            neural_path: std::path::Path::new(dict_path)
+                .with_file_name("en_g2p.bin")
+                .to_string_lossy()
+                .into_owned(),
+            neural: std::sync::OnceLock::new(),
+            neural_cache: RwLock::new(HashMap::with_capacity(512)),
         })
+    }
+
+    /// Phonemes for an unknown word from the neural model, or `None` when the
+    /// model file is missing or the word is outside its alphabet.
+    fn neural_predict(&self, word: &str) -> Option<String> {
+        {
+            let r = self.neural_cache.read().unwrap();
+            if let Some(v) = r.get(word) { return v.clone(); }
+        }
+        let model = self.neural.get_or_init(|| neural::NeuralG2P::load(&self.neural_path).ok()).as_ref()?;
+        let out = model.predict(word);
+        let mut w = self.neural_cache.write().unwrap();
+        if w.len() >= 5_000 { w.clear(); }
+        w.insert(word.to_string(), out.clone());
+        out
     }
 
     fn cached_lookup_merged(&self, word: &str) -> Option<String> {
@@ -460,10 +502,13 @@ impl G2PEngine {
                     }
                 } else {
                     // Fallback chain:
-                    // 1. Dynamic-programming segmentation with the vowel filter.
-                    // 2. Char-by-char (last resort)
+                    // 1. The neural model, for ASCII tokens.
+                    // 2. Dynamic-programming segmentation with the vowel filter.
+                    // 3. Char-by-char (last resort)
                     let lw = t.content.to_lowercase();
-                    self.segment_oov(&lw, &t.lang)
+                    let neural = if t.lang == "en" { self.neural_predict(&lw) } else { None };
+                    neural
+                        .or_else(|| self.segment_oov(&lw, &t.lang))
                         .unwrap_or_else(|| self.char_fallback(&t.content, &t.lang))
                 };
                 result.push(phone.trim().to_string());

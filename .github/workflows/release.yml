@@ -151,6 +151,9 @@ jobs:
           # wheel; a C host would otherwise have to pip install the package for
           # one file, so ship it here too.
           cp repo/python/sea_g2p/sea_g2p.bin upload/sea_g2p.bin
+          # The English model for unknown words. Optional: the library looks
+          # for it beside sea_g2p.bin and reads as before without it.
+          cp repo/python/sea_g2p/en_g2p.bin upload/en_g2p.bin
           ls -l upload
       - uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
