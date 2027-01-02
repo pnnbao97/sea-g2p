@@ -146,7 +146,10 @@ def test_wikipedia_acronym_entries(norm, text, expected):
     assert norm.normalize(text) == expected
 
 
-# Short programming keywords, listed as words.
-@pytest.mark.parametrize("token", ["IF", "FOR", "INT", "DEF", "ELSE", "NOT"])
+# Short programming keywords and English words, listed as words.
+@pytest.mark.parametrize("token", ["IF", "FOR", "INT", "DEF", "ELSE", "NOT",
+    # Common short English words, listed because three letters and fewer are
+    # spelled when unlisted.
+    "NEW", "BIG", "BOX", "KEY", "WIN", "HOT", "YOU", "SKY"])
 def test_code_keywords_read_as_words(norm, token):
     assert norm.normalize(f"lệnh {token} này") == f"lệnh {token.lower()} này"
