@@ -90,3 +90,29 @@ def test_trailing_letter_of_spelled_acronym_not_english():
     out = G2P(lang="vi").convert("ca bê i band")
     assert "ˈaɪ" not in out and "ˈi" in out
     assert G2P(lang="vi").convert("core i chín").split()[1] == "ˈi"
+
+
+# Headlines in caps without diacritics. A whole caps span is read as prose;
+# when an earlier stage has already expanded one of its tokens (TP HCM, THPT,
+# UBND) the span is no longer all-caps, and a caps syllable next to another
+# caps syllable still reads as a word instead of a table entry or spelling.
+@pytest.mark.parametrize("text,expected", [
+    ("TRUNG THANH BANG", "trung thanh bang"),
+    ("NGUOI DAN TRANH LUAN VE GIA XANG", "nguoi dan tranh luan ve gia xang"),
+    ("THANH NIEN TP HCM KHAI MAC LE HOI", "thanh nien thành phố hồ chí minh khai mac le hoi"),
+    ("HOC SINH THPT THI TOT NGHIEP", "hoc sinh trung học phổ thông thi tot nghiep"),
+    ("UBND TP HA NOI THONG BAO LICH NGHI TET", "uỷ ban nhân dân thành phố ha noi thong bao lich nghi tet"),
+    ("TP HCM SE CO TRUNG TAM TAI CHINH", "thành phố hồ chí minh se co trung tam tai chinh"),
+])
+def test_caps_headline_reads_as_words(norm, text, expected):
+    assert norm.normalize(text) == expected
+
+
+# Outside a caps run the table and the spelling rules still decide.
+@pytest.mark.parametrize("text,expected", [
+    ("bà LE ở đây", "bà <en>l e</en> ở đây"),
+    ("tôi xem VTV TIN TỨC", "tôi xem vê tê vê tin tức"),
+    ("giá DGC tăng", "giá đê gờ xê tăng"),
+])
+def test_caps_run_rule_leaves_acronyms(norm, text, expected):
+    assert norm.normalize(text) == expected

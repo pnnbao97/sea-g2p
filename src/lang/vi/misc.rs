@@ -108,6 +108,7 @@ static RE_STANDALONE_LETTER: Lazy<FRegex> = Lazy::new(|| {
 pub static RE_ACRONYM: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(&format!(r"\b(?=[A-Z{}a-z{}0-9]*[A-Z{}])(?:[A-Z{}][a-z{}]?\d*){{2,}}(?:(?<=\d)[a-z{}]+)?\b", VI_UPPER, VI_UPPER, VI_UPPER, VI_UPPER, "đăâêôơư", "đăâêôơư")).unwrap()
 });
+static RE_WORD_TOKEN: Lazy<Regex> = Lazy::new(|| Regex::new(r"[\p{L}\p{N}]+").unwrap());
 static RE_VERSION: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?<![-\u2013\u2014])\b(\d+(?:\.\d+){2,})\b").unwrap()
 });
@@ -577,11 +578,44 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     && w.chars().filter(|c: &char| c.is_alphabetic()).all(|c: char| c.is_uppercase())
             });
 
+        // A heading whose caps were broken up by an earlier stage ("TP HCM"
+        // already expanded to "thành phố hồ chí minh") is no longer all-caps,
+        // so its words reach the acronym branch one by one. There "LE", "SE",
+        // "TOT" and "TET" are table entries or spelled. A caps token that is a
+        // Vietnamese syllable next to another caps syllable is heading text
+        // instead: "KHAI MAC LE HOI", "THI TOT NGHIEP", "NGHI TET". Positions
+        // are byte ranges in `s`, which `processed_s` still equals when the
+        // acronym pass below runs.
+        let caps_tokens: Vec<(usize, usize, bool)> = RE_WORD_TOKEN.find_iter(s)
+            .map(|m| {
+                let w = m.as_str();
+                let shouted = w.chars().count() >= 2
+                    && w.chars().all(|c: char| c.is_alphabetic() && c.is_uppercase())
+                    && is_vietnamese_syllable(w);
+                (m.start(), m.end(), shouted)
+            })
+            .collect();
+        let in_caps_run = |start: usize| -> bool {
+            match caps_tokens.iter().position(|t| t.0 == start) {
+                Some(i) => (i > 0 && caps_tokens[i - 1].2)
+                    || caps_tokens.get(i + 1).is_some_and(|t| t.2),
+                None => false,
+            }
+        };
+
         let mut processed_s = s.to_string();
         if !is_all_caps {
             processed_s = RE_ACRONYM.replace_all(&processed_s, |caps: &FCaps| {
                 let word = caps.get(0).unwrap().as_str();
                 if word.chars().all(|c: char| c.is_ascii_digit()) { return word.to_string(); }
+                if !en_ctx
+                    && word.chars().all(|c: char| c.is_ascii_uppercase())
+                    && is_vietnamese_syllable(word)
+                    && in_caps_run(caps.get(0).unwrap().start())
+                    && crate::lang::vi::technical::dict_has_vi(&word.to_lowercase())
+                {
+                    return word.to_lowercase();
+                }
                 // Table first: an entry's reading mode always wins over any
                 // heuristic below. Expand/Fixed normally fire in an earlier
                 // stage; matching them here too keeps the table authoritative
