@@ -1,11 +1,11 @@
 //! Is an unknown all-caps Latin token pronounceable as a word?
 //!
-//! A Vietnamese sentence spells an unlisted acronym letter by letter
-//! ("XYZ" -> "<en>x y z</en>"). That is wrong for brand names and English
-//! words written in capitals ("OPPO", "REPI", "TRUST"), which people say as a
-//! word. [`is_word_like`] decides between the two for tokens of four letters or
-//! more; shorter tokens are almost always initialisms and stay spelled unless
-//! the abbreviation table says otherwise.
+//! A Vietnamese sentence spells an unlisted acronym letter by letter with
+//! Vietnamese letter names ("XYZ" -> "ích y dét"). That is wrong for brand
+//! names and English words written in capitals ("OPPO", "REPI", "TRUST"),
+//! which people say as a word. [`is_word_like`] decides between the two for
+//! tokens of four letters or more; shorter tokens are almost always
+//! initialisms and stay spelled unless the abbreviation table says otherwise.
 //!
 //! The test splits the token into vowel runs and consonant runs and accepts it
 //! when every consonant run is one English allows in that position: word

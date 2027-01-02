@@ -447,7 +447,7 @@ TEST_CASES = [
     ("đĩa CD và đầu DVD", "đĩa <en>c d</en> và đầu <en>d v d</en>"),
     ("mã MC", "mã <en>m c</en>"),
     ("size XL và XXL", "size ích lờ và ích ích lờ"),
-    ("CIV và MIX", "<en>c i v</en> và mix"),
+    ("CIV và MIX", "xê i vê và mix"),
     # Số thứ tự đề mục La Mã đầu dòng, kèm dấu "." -> đọc là số (không phải chữ cái).
     ("I. VỀ ĐỀ NGHỊ HUÂN CHƯƠNG LAO ĐỘNG",
      "một. về đề nghị huân chương lao động"),
@@ -536,7 +536,7 @@ TEST_CASES = [
     # Nhánh trọng tài vẫn giữ được từ tiếng Việt không dấu viết hoa để nhấn.
     ("nó KHEN tôi mãi", "nó khen tôi mãi"),
     ("xăng RON 95", "xăng ron chín mươi lăm"),
-    ("Dự án VYE.", "dự án <en>v y e</en>."),
+    ("Dự án VYE.", "dự án vê y e."),
     ("Chào mừng bạn đến với CTY.", "chào mừng bạn đến với công ty."),
     ("TÔI ĐI HỌC", "tôi đi học"),
     ("Dữ liệu dạng JSON.", "dữ liệu dạng <en>j</en> son."),
@@ -968,7 +968,7 @@ TEST_CASES = [
     ("CPU Core i9-14900K chạy ở xung nhịp 6,0 GHz nhưng nhiệt độ lên tới 95°C.",
      "<en>c p u</en> core i chín mười bốn nghìn chín trăm ca chạy ở xung nhịp sáu gi ga héc nhưng nhiệt độ lên tới chín mươi lăm độ xê."),
     ("Thông tin này được Tập đoàn Hóa chất Đức Giang (DGC) công bố hôm 19/3 - hai ngày sau khi Bộ Công an thông báo tạm giam ông Đào Hữu Huyền",
-     "thông tin này được tập đoàn hóa chất đức giang, <en>d g c</en>, công bố hôm mười chín tháng ba, hai ngày sau khi bộ công an thông báo tạm giam ông đào hữu huyền"),
+     "thông tin này được tập đoàn hóa chất đức giang, đê gờ xê, công bố hôm mười chín tháng ba, hai ngày sau khi bộ công an thông báo tạm giam ông đào hữu huyền"),
     ("Vi khuẩn kháng thuốc Methicillin-resistant Staphylococcus aureus (MRSA).",
      "vi khuẩn kháng thuốc methicillin resistant staphylococcus aureus, <en>m r s a</en>."),
     ("Dom Studio cho đăng tải tập 17 Skippy Toilet Multiverse với rất nhiều tinh tiết đáng chú ý và cả đáng sợ nữa.",

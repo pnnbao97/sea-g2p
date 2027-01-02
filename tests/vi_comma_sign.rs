@@ -36,7 +36,7 @@ fn leaves_other_number_contexts_unchanged() {
         ("-2.5", "âm hai chấm năm"),
         ("-5", "âm năm"),
         ("2,5–3,5", "hai phẩy năm đến ba phẩy năm"),
-        ("mã AB-2,5", "mã <en>a b</en> hai phẩy năm"),
+        ("mã AB-2,5", "mã a bê hai phẩy năm"),
         ("x = -2,5", "ích bằng âm hai phẩy năm"),
         ("-2,5e-3", "âm hai phẩy năm nhân mười mũ trừ ba"),
         ("-2,5,3", "hai phẩy năm phẩy ba"),

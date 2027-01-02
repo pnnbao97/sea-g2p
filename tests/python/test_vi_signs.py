@@ -21,7 +21,7 @@ from sea_g2p import Normalizer
     ("5-10 kg", "năm đến mười ki lô gam"),
     ("5 - 10 kg", "năm đến mười ki lô gam"),
     ("- 5 kg", "năm ki lô gam"),
-    ("AB-5 kg", "<en>a b</en> năm ki lô gam"),
+    ("AB-5 kg", "a bê năm ki lô gam"),
     ("-5%", "âm năm phần trăm"),
     ("-5", "âm năm"),
 ])

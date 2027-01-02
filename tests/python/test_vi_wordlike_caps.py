@@ -1,5 +1,5 @@
 """All-caps tokens in Vietnamese text: acronyms.tsv, word-like fallback,
-English-letter fallback, Roman numerals and the TP / CP context rules."""
+Vietnamese-letter fallback, Roman numerals and the TP / CP context rules."""
 import pytest
 
 from sea_g2p import G2P, Normalizer, SEAPipeline
@@ -16,12 +16,12 @@ def test_long_pronounceable_caps_read_as_word(norm, token):
     assert norm.normalize(f"cái {token} này") == f"cái {token.lower()} này"
 
 
-# Unlisted and not word-like: English letter names.
+# Unlisted and not word-like: Vietnamese letter names.
 @pytest.mark.parametrize("token,spelled", [
-    ("XYZ", "x y z"), ("SPK", "s p k"), ("QWRT", "q w r t"), ("ZBK", "z b k"),
+    ("XYZ", "ích y dét"), ("SPK", "ét phê ca"), ("QWRT", "quy vê kép rờ tê"), ("ZBK", "dét bê ca"),
 ])
-def test_unlisted_caps_spelled_in_english(norm, token, spelled):
-    assert norm.normalize(f"cái {token} này") == f"cái <en>{spelled}</en> này"
+def test_unlisted_caps_spelled_in_vietnamese(norm, token, spelled):
+    assert norm.normalize(f"cái {token} này") == f"cái {spelled} này"
 
 
 # Entries of acronyms.tsv, one per reading mode.

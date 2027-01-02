@@ -577,14 +577,6 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     && w.chars().filter(|c: &char| c.is_alphabetic()).all(|c: char| c.is_uppercase())
             });
 
-        // A span that already holds a mixed-case chemical formula ("NaCl,
-        // HCl, KOH") is chemistry: its all-caps formulas keep Vietnamese
-        // letter names instead of the English fallback.
-        let chem_ctx = words.iter().any(|w: &&str| {
-            let w = w.trim_matches(|c: char| !c.is_alphanumeric());
-            w.chars().any(|c: char| c.is_ascii_lowercase())
-                && crate::lang::vi::resources::is_chemical_formula(w)
-        });
         let mut processed_s = s.to_string();
         if !is_all_caps {
             processed_s = RE_ACRONYM.replace_all(&processed_s, |caps: &FCaps| {
@@ -678,21 +670,21 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     return res.join(" ");
                 }
 
-                // Unlisted all-caps ASCII token that is not word-like. In a
-                // Vietnamese sentence it is spelled with English letter names
-                // (see below), except all-caps chemical formulas inside a
-                // chemistry span. Tokens that need another reading — Vietnamese
-                // letter names (VTV, CTV), an expansion (THPT) or a fixed
-                // reading (BBQ) — are listed in acronyms.tsv.
+                // Unlisted all-caps ASCII token. A long token that reads as a
+                // word is a word: brand names and English words written in
+                // capitals ("OPPO", "REPI", "TRUST", "HUAWEI"). The English
+                // dictionary decides when it knows the token, otherwise the
+                // syllable test in `wordlike` does. Tokens shorter than four
+                // letters are nearly all initialisms and are spelled.
+                //
+                // Anything else is spelled with Vietnamese letter names — "CTV"
+                // -> "xê tê vê" — because the long tail of acronyms in
+                // Vietnamese text is Vietnamese (CTV, BQL, TTHC, UBND, tickers
+                // such as DGC). Tokens that need an English reading, an
+                // expansion or a fixed reading are listed in acronyms.tsv.
                 //
                 // An English sentence asks the dictionary first, using the same
                 // `en_ctx` gate as the Expand/Fixed stage.
-                // Before spelling, a long token that reads as a word is a word:
-                // brand names and English words written in capitals ("OPPO",
-                // "REPI", "TRUST", "HUAWEI"). The English dictionary decides
-                // when it knows the token, otherwise the syllable test in
-                // `wordlike` does. Tokens shorter than four letters are left to
-                // the spelling below; they are nearly all initialisms.
                 if !en_ctx {
                     let lower = word.to_lowercase();
                     if word.chars().all(|c: char| c.is_ascii_uppercase())
@@ -704,20 +696,8 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     {
                         return crate::lang::vi::technical::en_marked(&lower);
                     }
-                }
-                if !en_ctx && chem_ctx && crate::lang::vi::resources::is_chemical_formula(word) {
-                    return spell_vi(word);
-                }
-                if !en_ctx {
-                    // Unlisted and not word-like: English letter names, the
-                    // way Vietnamese speakers say company names, tickers and
-                    // product codes ("VNPT", "BIDV", "HPG"). Readings that
-                    // differ live in acronyms.tsv.
-                    let spaced = word.chars()
-                        .filter(|c: &char| c.is_alphanumeric())
-                        .map(|c: char| c.to_lowercase().to_string())
-                        .collect::<Vec<String>>().join(" ");
-                    return if spaced.is_empty() { word.to_string() } else { format!("__start_en__{}__end_en__", spaced) };
+                    let spelled = spell_vi(word);
+                    return if spelled.is_empty() { word.to_string() } else { spelled };
                 }
                 // English sentence: ask the dictionary before spelling. It
                 // already records which acronyms are said as a word and which
