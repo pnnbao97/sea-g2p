@@ -704,29 +704,28 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     return res.join(" ");
                 }
 
-                // Unlisted all-caps ASCII token. A long token that reads as a
-                // word is a word: brand names and English words written in
-                // capitals ("OPPO", "REPI", "TRUST", "HUAWEI"). The English
-                // dictionary decides when it knows the token, otherwise the
-                // syllable test in `wordlike` does. Tokens shorter than four
-                // letters are nearly all initialisms and are spelled.
+                // Unlisted all-caps ASCII token. acronyms.tsv is the place
+                // that decides how acronyms read; what it does not list falls
+                // to two plain rules.
+                //
+                // Four letters or more with a vowel: read as a word by the
+                // English dictionary or, for a word it lacks, the neural model
+                // ("OPPO", "TRUST", "HUAWEI"). An acronym that is read wrong
+                // this way gets a table entry.
                 //
                 // Anything else is spelled with Vietnamese letter names — "CTV"
-                // -> "xê tê vê" — because the long tail of acronyms in
-                // Vietnamese text is Vietnamese (CTV, BQL, TTHC, UBND, tickers
-                // such as DGC). Tokens that need an English reading, an
-                // expansion or a fixed reading are listed in acronyms.tsv.
+                // -> "xê tê vê", "TTHC" -> "tê tê hát xê" — because short tokens
+                // and tokens with no vowel are acronyms, and the long tail of
+                // acronyms in Vietnamese text is Vietnamese.
                 //
                 // An English sentence asks the dictionary first, using the same
                 // `en_ctx` gate as the Expand/Fixed stage.
                 if !en_ctx {
                     let lower = word.to_lowercase();
                     if word.chars().all(|c: char| c.is_ascii_uppercase())
-                        && crate::lang::vi::wordlike::is_word_like(
-                            &lower,
-                            crate::lang::vi::technical::dict_has_en(&lower),
-                            crate::lang::vi::technical::dict_en_is_spelled(&lower),
-                        )
+                        && lower.chars().count() >= 4
+                        && lower.chars().any(|c: char| "aeiouy".contains(c))
+                        && !is_roman_numeral(word)
                     {
                         return crate::lang::vi::technical::en_marked(&lower);
                     }
@@ -884,6 +883,13 @@ fn after_proper_name(preceding: &str) -> bool {
         Some(w) => !w.ends_with(['.', '!', '?', ':']),
         None => false,
     }
+}
+
+/// Is the whole token a well-formed Roman numeral ("XLVIII", "MCMXC")? Such a
+/// token has a vowel but is not a word: left to the word rule, the model read
+/// "XLVIII" as English. Outside a Roman context it is spelled, as before.
+fn is_roman_numeral(tok: &str) -> bool {
+    matches!(RE_ROMAN_NUMBER.find(tok), Ok(Some(m)) if m.start() == 0 && m.end() == tok.len())
 }
 
 /// Roman numerals made of I, V and X only that are never acronyms in practice
