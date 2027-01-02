@@ -12,10 +12,10 @@
 //!   `CURRENCY_KEY`, `CURRENCY_SYMBOL_MAP`, `DOMAIN_SUFFIX_MAP`.
 //! - **Symbols** — `SYMBOLS_MAP`, `SUPERSCRIPTS_MAP`, `SUBSCRIPTS_MAP`. These
 //!   are what the audit module checks against.
-//! - **Abbreviations** — `ACRONYMS_EXCEPTIONS_VI` for Vietnamese expansions,
-//!   `TECHNICAL_TERMS` for names with a fixed pronunciation, and
-//!   `WORD_LIKE_ACRONYMS` for initialisms read as words (UEFA, SIM, LED)
-//!   rather than spelled out.
+//! - **Abbreviations** — `VI_ABBREV`, loaded from `acronyms.tsv`: every
+//!   acronym, abbreviation and fixed-reading name with its reading mode
+//!   (English letters, Vietnamese letters, word, expansion, fixed reading).
+//!   Vietnamese brand names are in `brands.tsv` (`BRAND_NAMES_VI`).
 //! - **Context keywords** — `DATE_KEYWORDS` and `DATE_LEAD_WORDS` separate
 //!   dates from fractions, `ROMAN_KEYWORDS` licenses Roman numerals, and
 //!   `MATH_KEYWORDS` forces mathematical readings. The date sets differ by
@@ -190,144 +190,7 @@ pub static CURRENCY_KEY: Lazy<HashMap<&'static str, &'static str>> = Lazy::new(|
     m
 });
 
-pub static ACRONYMS_EXCEPTIONS_VI: Lazy<HashMap<&'static str, &'static str>> = Lazy::new(|| {
-    let mut m = HashMap::new();
-    m.insert("CĐV", "cổ động viên"); m.insert("HĐND", "hội đồng nhân dân");
-    m.insert("HĐQT", "hội đồng quản trị"); m.insert("TAND", "tòa án nhân dân");
-    m.insert("BHXH", "bảo hiểm xã hội"); m.insert("BHTN", "bảo hiểm thất nghiệp");
-    m.insert("TP.HCM", "thành phố hồ chí minh"); m.insert("VN", "việt nam");
-    m.insert("UBND", "uỷ ban nhân dân"); m.insert("TP", "thành phố");
-    m.insert("HCM", "hồ chí minh"); m.insert("HN", "hà nội");
-    m.insert("BTC", "ban tổ chức"); m.insert("CLB", "câu lạc bộ");
-    m.insert("HTX", "hợp tác xã"); m.insert("NXB", "nhà xuất bản");
-    m.insert("TW", "trung ương"); m.insert("CSGT", "cảnh sát giao thông");
-    m.insert("LHQ", "liên hợp quốc"); m.insert("THCS", "trung học cơ sở");
-    m.insert("THPT", "trung học phổ thông"); m.insert("ĐH", "đại học");
-    m.insert("HLV", "huấn luyện viên"); m.insert("GS", "giáo sư");
-    m.insert("TS", "tiến sĩ"); m.insert("TNHH", "trách nhiệm hữu hạn");
-    m.insert("VĐV", "vận động viên"); m.insert("TPHCM", "thành phố hồ chí minh");
-    m.insert("PGS", "phó giáo sư"); m.insert("SP500", "ét pê năm trăm");
-    m.insert("PGS.TS", "phó giáo sư tiến sĩ"); m.insert("GS.TS", "giáo sư tiến sĩ");
-    m.insert("ThS", "thạc sĩ"); m.insert("Th.S", "thạc sĩ"); m.insert("BS", "bác sĩ");
-    m.insert("KS", "kỹ sư");
-    m.insert("UAE", "u a e"); m.insert("CUDA", "cu đa");
-    // Common agency, organisation and sector abbreviations. Matched on word
-    // boundaries, so they cannot fire inside a longer word.
-    m.insert("QĐND", "quân đội nhân dân"); m.insert("CAND", "công an nhân dân");
-    m.insert("BCH", "ban chấp hành"); m.insert("TBT", "tổng bí thư");
-    m.insert("ĐHQG", "đại học quốc gia"); m.insert("KCN", "khu công nghiệp");
-    m.insert("GTVT", "giao thông vận tải"); m.insert("TDTT", "thể dục thể thao");
-    m.insert("BĐBP", "bộ đội biên phòng"); m.insert("KHCN", "khoa học công nghệ");
-    m.insert("BV", "bệnh viện"); m.insert("BQP", "bộ quốc phòng");
-    // Documents, administration, safety.
-    m.insert("GPLX", "giấy phép lái xe"); m.insert("CMND", "chứng minh nhân dân");
-    m.insert("CCCD", "căn cước công dân"); m.insert("PCCC", "phòng cháy chữa cháy");
-    m.insert("ATGT", "an toàn giao thông"); m.insert("TNGT", "tai nạn giao thông");
-    m.insert("BHYT", "bảo hiểm y tế"); m.insert("ATTP", "an toàn thực phẩm");
-    m.insert("ĐKKD", "đăng ký kinh doanh"); m.insert("MST", "mã số thuế");
-    // Ministries and departments, hyphenated and run-together spellings alike.
-    m.insert("TN-MT", "tài nguyên môi trường"); m.insert("TNMT", "tài nguyên môi trường");
-    m.insert("GD-ĐT", "giáo dục đào tạo"); m.insert("GDĐT", "giáo dục đào tạo");
-    m.insert("KH-CN", "khoa học công nghệ");
-    m.insert("LĐ-TB-XH", "lao động thương binh xã hội"); m.insert("LĐTBXH", "lao động thương binh xã hội");
-    m.insert("NN-PTNT", "nông nghiệp phát triển nông thôn"); m.insert("NNPTNT", "nông nghiệp phát triển nông thôn");
-    m.insert("VH-TT-DL", "văn hóa thể thao du lịch"); m.insert("VHTTDL", "văn hóa thể thao du lịch");
-    m.insert("TT-TT", "thông tin truyền thông"); m.insert("TTTT", "thông tin truyền thông");
-    // Geography, organisations, groups of people.
-    m.insert("ĐBSCL", "đồng bằng sông cửu long"); m.insert("MTTQ", "mặt trận tổ quốc");
-    m.insert("ĐBQH", "đại biểu quốc hội"); m.insert("VKS", "viện kiểm sát");
-    m.insert("HS-SV", "học sinh sinh viên"); m.insert("HSSV", "học sinh sinh viên");
-    m.insert("SV", "sinh viên"); m.insert("GV", "giáo viên");
-    m.insert("CBCNV", "cán bộ công nhân viên");
-    // Companies and official documents.
-    m.insert("CP", "cổ phần"); m.insert("NĐ-CP", "nờ đê xê phê");
-    m.insert("TT-BTC", "tê tê bê tê xê"); m.insert("QĐ-TTg", "qui đê tê tê giê");
-    // Justice, land, budget, labour.
-    m.insert("VKSND", "viện kiểm sát nhân dân"); m.insert("GPMB", "giải phóng mặt bằng");
-    m.insert("NSNN", "ngân sách nhà nước"); m.insert("XKLĐ", "xuất khẩu lao động");
-    m.insert("UBMTTQ", "uỷ ban mặt trận tổ quốc"); m.insert("HĐLĐ", "hợp đồng lao động");
-    // Technology and commerce.
-    m.insert("CNTT", "công nghệ thông tin"); m.insert("TMĐT", "thương mại điện tử");
-    // Business and finance.
-    m.insert("TNDN", "thu nhập doanh nghiệp"); m.insert("TNCN", "thu nhập cá nhân");
-    m.insert("GTGT", "giá trị gia tăng"); m.insert("BCTC", "báo cáo tài chính");
-    m.insert("ĐHĐCĐ", "đại hội đồng cổ đông"); m.insert("TGĐ", "tổng giám đốc");
-    m.insert("PTGĐ", "phó tổng giám đốc"); m.insert("Cty", "công ty");
-    // The all-caps variant: only "Cty" was listed, so "CTY" fell through to the
-    // acronym branch and was spelled out instead of expanded.
-    m.insert("CTY", "công ty");
-    m.insert("TNHH MTV", "trách nhiệm hữu hạn một thành viên");
-    // Ministries written with "&". Masked early, since the special character
-    // would otherwise be rewritten before the abbreviation is recognised.
-    m.insert("GD&ĐT", "giáo dục đào tạo"); m.insert("TN&MT", "tài nguyên môi trường");
-    m.insert("KH&CN", "khoa học công nghệ"); m.insert("LĐ-TB&XH", "lao động thương binh xã hội");
-    m.insert("KH&ĐT", "kế hoạch đầu tư"); m.insert("KHĐT", "kế hoạch đầu tư");
-    m.insert("TT&TT", "thông tin truyền thông"); m.insert("TTTT", "thông tin truyền thông");
-    m.insert("VH-TT&DL", "văn hóa thể thao du lịch"); m.insert("VHTTDL", "văn hóa thể thao du lịch");
-    m.insert("CT&XH", "chính trị xã hội");
-    // Broadcasting. Listing the compound lets the bare "PT" go to the English
-    // list, where the gym sense ("anh PT ở phòng tập") belongs.
-    m.insert("PT-TH", "phát thanh truyền hình");
-    m.insert("PTTH", "phát thanh truyền hình");
-    // Document reference numbers.
-    m.insert("TT-BYT", "tê tê bê y tê"); m.insert("CT-TTg", "xê tê tê tê giê");
-    m.insert("UBND-VP", "uỷ ban nhân dân vê phê");
-    m.insert("QH11", "quốc hội mười một"); m.insert("QH12", "quốc hội mười hai");
-    m.insert("QH13", "quốc hội mười ba"); m.insert("QH14", "quốc hội mười bốn");
-    m.insert("QH15", "quốc hội mười lăm"); m.insert("QH16", "quốc hội mười sáu");
-    // Note: weekday abbreviations T2..T7 and CN are resolved by context in
-    // expand_weekday_abbr, which requires a time cue ("sáng", "chiều", "từ",
-    // "đến"). They are deliberately absent from this table, since a hard
-    // mapping would rewrite "Model T2" and "ga T3" as weekdays.
-    m
-});
 
-pub static TECHNICAL_TERMS: Lazy<HashMap<&'static str, &'static str>> = Lazy::new(|| {
-    let mut m = HashMap::new();
-    // Only the "j" is marked: G2P resolves an ambiguous token from the nearest
-    // language anchor, so "son" — a Vietnamese word too — follows the marked
-    // "j" beside it and still reads sˈʌn rather than sˈɔn.
-    m.insert("JSON", "__start_en__j__end_en__ son");
-    // Mixed readings that neither spelling nor the word-like fallback gives:
-    // "BBQ" is said with English letter names, "ABBANK" as "ab bank" and
-    // "USAID" as "U-S-aid".
-    m.insert("BBQ", "bi bi kiu");
-    m.insert("ABBANK", "__start_en__ab bank__end_en__");
-    m.insert("USAID", "__start_en__u s__end_en__ aid");
-    m.insert("VRAM", "__start_en__v__end_en__ ram");
-    // "arXiv" has an uppercase letter mid-word. Without this entry the camel
-    // splitter produces "ar Xiv", and "xiv" hits a junk "roman fourteen"
-    // dictionary entry. Forcing the lowercase form makes it read as one word.
-    m.insert("arXiv", "arxiv");
-    // "SaaS" needs the same treatment for the same reason: the camel splitter
-    // cuts it at the a->S boundary into "Saa S", which read "saa ét". A Fixed
-    // key with a lowercase-to-uppercase transition is masked before that pass
-    // runs. WORD_LIKE_ACRONYMS cannot help here — RE_ACRONYM does not match
-    // "SaaS", so the token never reaches the abbreviation table at all.
-    m.insert("SaaS", "saas");
-    // "HbA1c" needs no entry despite the same shape: RE_ACRONYM now reaches past
-    // the lowercase letter that follows a digit, so it and the rest of the
-    // family — "SpO2", "PaO2", "FiO2", "PaCO2" — are spelled by the generic
-    // branch. "SaaS" stays because its lowercase run sits BEFORE the last
-    // capital, which no unit of that pattern can cross.
-    m.insert("ASIAD", "a si át");
-    m.insert("SEA Games", "sea games");
-    m.insert("NVIDIA", "__start_en__n v d a__end_en__");
-    m.insert("VN-Index", "__start_en__v n__end_en__ index");
-    m.insert("MS DOS", "__start_en__m s__end_en__ dos");
-    m.insert("MS-DOS", "__start_en__m s__end_en__ dos");
-    m.insert("B2B", "__start_en__b__end_en__ two __start_en__b__end_en__");
-    m.insert("MI5", "__start_en__m i__end_en__ five");
-    m.insert("MI6", "__start_en__m i__end_en__ six");
-    m.insert("2FA", "two __start_en__f a__end_en__");
-    m.insert("TX-0", "__start_en__t x__end_en__ zero");
-    m.insert("IPv6", "__start_en__i p v__end_en__ sáu");
-    m.insert("IPv4", "__start_en__i p v__end_en__ bốn");
-    m.insert("Washington D.C", "washington __start_en__d c__end_en__");
-    m.insert("Washington DC", "washington __start_en__d c__end_en__");
-    m.insert("KI", "ca i");
-    m
-});
 
 // Domain suffixes as Vietnamese speakers actually say them: "vê nờ", "i ô",
 // "ê đu", "o rờ gờ". Pure-English sentences skip this table and use English
@@ -466,53 +329,6 @@ pub static SUBSCRIPTS_MAP: Lazy<HashMap<char, &'static str>> = Lazy::new(|| {
     m
 });
 
-pub static WORD_LIKE_ACRONYMS: Lazy<HashSet<&'static str>> = Lazy::new(|| {
-    let mut s = HashSet::new();
-    let words = [
-        "UNESCO", "NASA", "NATO", "ASEAN", "OPEC", "SARS", "FIFA", "UNIC", "RAM", "VRAM", "COVID", "IELTS", "STEM",
-        // "ROM" belongs beside "RAM": both are said as a syllable, not spelled.
-        "ROM",
-        "ISO",
-        // "SEA" is said as the English word, the way "SEA Games" is; spelling
-        // it "ét e a" is wrong. The multi-word "SEA Games" keeps its own Fixed
-        // entry and still matches first.
-        "SEA",
-        // Sport, organisations, examinations, everyday life — all read as words.
-        "UEFA", "EURO", "VAR", "ASIAD", "INTERPOL", "UNICEF",
-        "TOEFL", "TOEIC", "PISA", "STEAM", "SAT", "GMAT",
-        // Said as a word in Vietnamese finance ("ê-bít-đa"), not spelled out;
-        // the English dictionary has it as ˈɛbɪtdə.
-        "EBITDA",
-        "AIDS", "MERS", "ECMO", "LASIK",
-        "FED", "NASDAQ", "UPCOM", "FOMO", "YOLO", "ASAP",
-        "RADAR", "LASER", "LIDAR", "SONAR", "SCUBA", "GIF", "JPEG", "UNIX", "WIFI",
-        "SIM", "LED", "VIP", "SPA", "GYM", "POS",
-        "SWAT", "SEAL", "WASP", "COBOL", "BASIC", "OLED", "COVAX", "BRICS", "APEC", "VUCA", "PERMA", "DINK",
-        "MENA", "EPIC", "OASIS", "BASE", "DART", "IDEA", "CHAOS", "SMART", "FANG", "BLEU", "REST", "ERROR",
-        // Machine learning and modern software, all said as words rather than
-        // spelled. "GAN" is the urgent one: "gan" is a valid syllable AND a
-        // Vietnamese dictionary word, so without an entry the arbiter read the
-        // network as the organ — the same trap that once made "MIT" -> "mít".
-        "SOTA", "BERT", "RAG", "ONNX", "ReLU", "ELO", "CAPTCHA",
-        // Pronounceable acronyms from other fields, spelled out until now:
-        // "ELISA" was "e lờ i ét a". "PET" is here rather than left to the
-        // arbiter because "pet" is not a Vietnamese word, so nothing else
-        // stops it being spelled.
-        "ELISA", "SCADA", "MOSFET", "NEET", "REIT", "EBIT", "GINI", "NSAID", "PET",
-        // Three-letter English words seen in capitals in product and brand
-        // names ("OPPO A5 PRO", "Logitech MX MASTER", "ASUS ROG"). Tokens of
-        // four letters or more need no entry: the word-like fallback in
-        // `normalize_acronyms` reads them as words; three letters and fewer
-        // are spelled unless listed here.
-        "PRO", "MAX", "LAB", "TOP", "RED", "NOW", "FIT", "ONE", "ACE", "ART", "CAR", "ECO",
-        "MIC", "GEM", "MAC", "RAW", "ARM", "OIL", "SHE", "BED", "PEN", "GEN", "ROG",
-        "SELECT", "FROM", "WHERE", "ORDER", "BY", "LIMIT", "OFFSET", "GROUP", "HAVING", "JOIN", "LEFT", "RIGHT", 
-        "INNER", "OUTER", "ON", "AS", "AND", "OR", "NOT", "IN", "BETWEEN", "LIKE", "IS", "NULL", "TRUE", "FALSE", 
-        "CASE", "WHEN", "THEN", "ELSE", "END", "UNION", "INTERSECT", "EXCEPT", "DESC"
-    ];
-    for w in words { s.insert(w); }
-    s
-});
 
 /// English acronyms and brands joined by "&": the "&" is read "and" and the
 /// whole span is tagged English ("R&D" -> "<en>r and d</en>"). Keys are the
@@ -545,137 +361,16 @@ pub static COMMON_EMAIL_DOMAINS: Lazy<HashMap<&'static str, &'static str>> = Laz
     m
 });
 
-/// Acronyms spelled with ENGLISH letter names — the EXCEPTION list.
-///
-/// An unlisted all-caps token is spelled with Vietnamese letter names, because
-/// the long tail of acronyms in Vietnamese text is Vietnamese: CTV, BQL, TTHC,
-/// OCOP, CPTPP, UPU, CNC all read "xê tê vê", "bê qui lờ" and so on. What needs
-/// listing is the closed, high-frequency set that Vietnamese speakers really do
-/// read with English letters — computing, finance and global brands.
-///
-/// Doubles as the veto list for the dictionary-arbiter fallback: several of
-/// these are valid Vietnamese syllables whose lowercase form is a dictionary
-/// word (LA, CA, IT, AM, PM), and without an entry here they would be read as
-/// words.
-pub static ACRONYMS_SPELL_EN: &[&str] = &[
-    // "LA", "CA" and "AN" are deliberately absent. Each is a Vietnamese word in
-    // disguise ("la", "ca", "an"), so a writer capitalising for emphasis — or
-    // meaning công an by "CA" — got an English spelling out of a Vietnamese
-    // sentence. Left off the list they fall to the dictionary arbiter and read
-    // as the Vietnamese words, which is the safer of the two wrong answers and
-    // usually the right one.
-    "IT", "US", "UK", "AI", "ID", "IP", "PC", "TV", "CD", "DVD",
-    // "CI" travels with "CD" ("quy trình CI/CD"); without an entry the pair read
-    // "xê i trên c d", one half Vietnamese and the other English.
-    "CI",
-    "USB", "GPS", "SUV", "CEO", "CFO", "CTO", "GDP", "FBI", "CIA", "NBA",
-    // "URL" is read "u rờ lờ" in Vietnamese, so it takes the default too.
-    "DJ", "IQ", "EQ", "MV", "EP", "SEO", "AM", "PM",
-    "NY", "HP",
-    // Foreign universities, organisations and brands. Unlike BA/CO/MA (which
-    // compete with real Vietnamese words), these have no Vietnamese reading
-    // to lose, so pinning them costs nothing. Listed even when the fallback
-    // already spells them correctly: several are one dictionary change away
-    // from breaking — "MIT" sat in the common table and was read "mít".
-    "MIT", "UCLA", "NYU", "USC", "RMIT", "NUS", "NTU", "ANU", "LSE",
-    // "WHO" and "WTO" are deliberately absent: Vietnamese reads both with
-    // Vietnamese letter names ("vê kép hát ô", "vê kép tê ô"), which is what
-    // the default now gives. The rest of the UN family stays English.
-    "UN", "IMF", "WB", "ADB", "OECD", "UNDP", "UNHCR", "ILO", "IAEA",
-    "IBM", "BMW", "LG", "MSI", "AMD", "TSMC", "VW", "GM",
-    "BBC", "CNN", "HBO", "MTV", "ESPN", "NFL", "MLB", "UFC", "PSG",
-    "HSBC", "ANZ", "UOB", "DBS", "KFC",
-    // ── Added when the default flipped to Vietnamese letter names ───────────
-    // Everything below used to reach the English reading through the fallback.
-    // Computing and the web, where the English letters are what practitioners
-    // and advertising both say.
-    "API", "SDK", "CPU", "GPU", "SSD", "HDD", "OS", "SSL", "HTTP", "HTML",
-    "CSS", "SQL", "XML", "DNS", "LAN", "HDMI", "UI", "UX", "QR", "NFC",
-    "VR", "AR", "GPT", "LLM", "OCR", "SMS", "MMS", "CMS", "CRM", "ERP",
-    // Data sizes. "GB" is more often said "gi ga bai" than spelled at all;
-    // listing it here only preserves the previous reading rather than claiming
-    // it is right — a Fixed entry per unit would be the real fix.
-    "GB", "TB", "MB", "KB",
-    // Business, finance and currency codes.
-    "KPI", "OKR", "IPO", "NDA", "MOU", "SME", "CV", "MBA", "ROE",
-    "USD", "EUR", "GBP", "JPY", "CNY",
-    // Media, entertainment and remaining brands.
-    "MC", "VJ", "BTS", "ASMR", "AFK", "GPA", "CBRE", "KOL", "PT",
-    // Hardware, networking and medical imaging. Foreign coinages that never
-    // acquired a Vietnamese letter reading: "máy ATM", "máy CNC", "xét nghiệm
-    // PCR" and "dùng VPN" are all said with English letters.
-    "ATM", "VPN", "CNC", "PCR", "LCD", "RGB", "IPS", "VGA", "FPS",
-    "FTP", "MRI", "CT", "ECG", "EEG", "ICU", "BMI", "IVF", "HPV",
-    // Economics and markets, where the English letters came in with the term.
-    "CPI", "FDI", "ODA", "FTA", "ETF", "ROA", "EPS",
-    "ASR", "TTS", "AQI", "CTR", "ROAS", "ML", "DB", "RTX", "MRSA", "ASQ",
-    // Machine learning initialisms. Spelled, but with ENGLISH letter names —
-    // Vietnamese practitioners say "eo-ét-ti-em", not "lờ ét tê mờ".
-    "LSTM", "RNN", "NLP", "TPU", "SLM", "WER", "CER", "VAE", "MoE",
-    // "LGBT" is said with English letters in Vietnamese too.
-    "LGBT",
-    // These are also vetoes: "pe", "dop", "sop" and "oem" are valid syllables
-    // the dictionary knows, so without an entry the arbiter read the finance
-    // ratio as "pe" and the standard procedure as "sop".
-    "PE", "DOP", "SOP", "OEM",
-    // "ODM" needs no veto — "odm" is not a syllable — but it travels with "OEM"
-    // in the same breath ("hàng OEM/ODM"), and one of the pair reading English
-    // letters while the other read Vietnamese ones was audible.
-    "ODM",
-    // "OT" (overtime) is another dictionary-arbiter casualty: "ot" is a valid
-    // syllable in the dictionary, so "làm OT tới khuya" came out "làm ot".
-    "OT",
-    // Clothing sizes are NOT here: a Vietnamese shopper says "cỡ ích lờ", not
-    // "ex el", so they take the default Vietnamese letters. The whole family is
-    // read in one place — see `expand_size_labels`, which covers S/M/L too.
-    //
-    // "HR", "PR" and "SSH" left for the same reason: "phòng hát rờ", "chạy phê
-    // rờ" and "ét ét hát" are the Vietnamese readings.
-];
 
-/// Acronyms conventionally spelled with VIETNAMESE letter names.
-///
-/// Since Vietnamese letter names are now the default, an entry here is needed
-/// only to override an earlier branch that would otherwise claim the token —
-/// the dictionary arbiter reading "EU" as a word, say. Ordinary Vietnamese
-/// acronyms need no entry at all.
-/// "VAT" and "ROI" need their entries for the second reason: "vat" and "roi"
-/// are both valid Vietnamese syllables AND dictionary words, so the arbiter
-/// read "thuế VAT" and "đo ROI" as the words "vat" and "roi" rather than
-/// spelling "vê a tê" and "rờ ô i".
-// "ACCA", "UUID" and "CIMB" are pronounceable, so without an entry the
-// word-like fallback would read them as words; all are spelled in practice.
-pub static ACRONYMS_SPELL_VI: &[&str] = &["VTV", "VTC", "HTV", "EU", "QĐ", "VAT", "ROI", "ACCA", "UUID", "CIMB"];
 
-/// The Vietnamese abbreviation table: one lookup façade with an explicit
-/// reading mode per entry, assembled from the data groups above
-/// (`ACRONYMS_EXCEPTIONS_VI` = Expand, `TECHNICAL_TERMS` = Fixed,
-/// `WORD_LIKE_ACRONYMS` = WordEn, the two spell lists = Letters*). Thai and
-/// Indonesian instantiate the same [`AbbrevTable`] type with their own data.
+/// The Vietnamese abbreviation table, built from `acronyms.tsv`: every
+/// all-caps token, abbreviation and fixed-reading name with its reading mode,
+/// in one file. Thai and Indonesian instantiate the same [`AbbrevTable`] type
+/// with their own data.
 pub static VI_ABBREV: Lazy<AbbrevTable> = Lazy::new(|| {
-    // First insert wins: Expand and Fixed carry hand-written replacements and
-    // outrank the mode-only groups — ASIAD and VRAM sit in WORD_LIKE_ACRONYMS
-    // too, and must keep their Fixed readings ("a si át", "v ram").
     let mut t = AbbrevTable::new();
-    // The reviewed table in acronyms.tsv outranks every group below.
     for (k, r) in ACRONYMS_TSV.iter() {
-        t.insert(k, r.clone());
-    }
-    for (k, v) in ACRONYMS_EXCEPTIONS_VI.iter() {
-        if t.contains(k) { continue; }
-        t.insert(k, Reading::Expand(v));
-    }
-    for (k, v) in TECHNICAL_TERMS.iter() {
-        if !t.contains(k) { t.insert(k, Reading::Fixed(v)); }
-    }
-    for k in WORD_LIKE_ACRONYMS.iter() {
-        if !t.contains(k) { t.insert(*k, Reading::WordEn); }
-    }
-    for k in ACRONYMS_SPELL_EN {
-        if !t.contains(k) { t.insert(k, Reading::LettersEn); }
-    }
-    for k in ACRONYMS_SPELL_VI {
-        if !t.contains(k) { t.insert(k, Reading::LettersNative); }
+        if !t.contains(k) { t.insert(k, r.clone()); }
     }
     t
 });
