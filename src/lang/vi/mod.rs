@@ -608,6 +608,10 @@ static RE_EARLY_EXCEPTIONS: Lazy<Option<Regex>> = Lazy::new(|| {
     let keys: Vec<String> = COMBINED_EXCEPTIONS.keys()
         .filter(|k: &&String| {
             k.contains('&')
+                // Hyphenated document codes with a lowercase tail ("CT-TTg",
+                // "QĐ-TTg"): split at the hyphen, "CT" and "TTg" each missed
+                // the whole-key entry.
+                || (k.contains('-') && k.chars().any(|c: char| c.is_lowercase()))
                 || k.as_bytes().windows(2).any(|w: &[u8]| {
                     (w[0] as char).is_ascii_lowercase() && (w[1] as char).is_ascii_uppercase()
                 })

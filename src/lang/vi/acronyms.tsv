@@ -144,7 +144,7 @@ APC	vi
 APCBC	vi
 APCR	vi
 APDS	vi
-APEC	word
+APEC	fixed	a péc
 APEX	word
 APF	vi
 APFS	vi
@@ -310,7 +310,7 @@ BMI	en
 BMJ	vi
 BMK	vi
 BMV	vi
-BMW	en
+BMW	fixed	bi em đúp
 BNV	expand	bộ nội vụ
 BNW	vi
 BOAC	en
@@ -510,7 +510,7 @@ CN	vi
 CNA	en
 CNBC	en
 CNBLUE	fixed	__start_en__c n blue__end_en__
-CNC	vi
+CNC	en
 CNES	vi
 CNG	vi
 CNMI	vi
@@ -538,7 +538,7 @@ CPEC	vi
 CPGE	vi
 CPH	vi
 CPHA	vi
-CPI	en
+CPI	vi
 CPIB	vi
 CPM	vi
 CPMIEC	vi
@@ -872,7 +872,7 @@ FCC	vi
 FCM	vi
 FCS	vi
 FDDI	vi
-FDI	en
+FDI	vi
 FDIC	vi
 FDNY	vi
 FE	vi
@@ -925,7 +925,7 @@ FROM	word
 FRSA	vi
 FRT	vi
 FSO	vi
-FTA	en
+FTA	vi
 FTI	vi
 FTIR	vi
 FTM	vi
@@ -967,7 +967,7 @@ GCSE	vi
 GCVO	vi
 GD&ĐT	expand	giáo dục đào tạo
 GD-ĐT	expand	giáo dục đào tạo
-GDP	en
+GDP	vi
 GDT	vi
 GDW	vi
 GDĐT	expand	giáo dục đào tạo
@@ -1078,7 +1078,7 @@ HCMC	vi
 HCT	vi
 HCĐ	vi
 HCĐG	vi
-HD	en
+HD	vi
 HDA	vi
 HDAC	vi
 HDD	en
@@ -1170,7 +1170,7 @@ HPV	en
 HPW	vi
 HPX	vi
 HQC	vi
-HR	en
+HR	vi
 HRAS	vi
 HRB	vi
 HRC	vi
@@ -1317,7 +1317,7 @@ IMAP	word
 IMAX	word
 IMDB	en
 IME	vi
-IMEI	word
+IMEI	fixed	i mây
 IMF	en
 IMOU	word
 IMSLP	vi
@@ -1583,7 +1583,7 @@ MAP	word
 MAPK	vi
 MATLAB	word
 MAX	word
-MB	vi
+MB	fixed	em bê
 MBA	en
 MBDA	vi
 MBLAQ	word
@@ -1731,7 +1731,7 @@ NAP	vi
 NAPM	vi
 NARS	word
 NAS	vi
-NASA	word
+NASA	fixed	na sa
 NASCAR	word
 NASDAQ	word
 NASL	vi
@@ -2480,7 +2480,7 @@ TAQT	vi
 TATTQT	vi
 TAW	vi
 TAX	word
-TB	en
+TB	vi
 TBD	vi
 TBR	vi
 TBT	expand	tổng bí thư
@@ -2761,7 +2761,7 @@ USC	en
 USCF	vi
 USCG	vi
 USCGC	vi
-USD	en
+USD	vi
 USDA	en
 USE	word
 USFDA	vi
@@ -2784,7 +2784,7 @@ USTA	en
 USTR	vi
 UTT	vi
 UUID	vi
-UV	en
+UV	vi
 UVTW	vi
 UX	en
 UXC	vi

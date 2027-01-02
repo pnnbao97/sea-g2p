@@ -163,3 +163,28 @@ def test_code_keywords_read_as_words(norm, token):
 ])
 def test_medical_imaging(norm, text, expected):
     assert norm.normalize(text) == expected
+
+
+# Readings decided in the acronym review.
+@pytest.mark.parametrize("text,expected", [
+    ("khối ASEAN", "khối a xê an"), ("khối NATO", "khối na tô"), ("fan MU", "fan em u"),
+    ("vốn ODA", "vốn ô đê a"), ("tăng trưởng GDP", "tăng trưởng gờ đê phê"),
+    ("vốn FDI", "vốn ép đê i"), ("phim HD", "phim hát đê"), ("tia UV", "tia u vê"),
+    ("phòng HR", "phòng hát rờ"), ("ngân hàng MB", "ngân hàng em bê"),
+    ("file 100 MB", "file một trăm megabyte"), ("ổ cứng 2 TB", "ổ cứng hai terabyte"),
+    ("xe BMW", "xe bi em đúp"), ("tổ chức APEC", "tổ chức a péc"), ("cơ quan NASA", "cơ quan na sa"),
+    ("số IMEI", "số i mây"), ("gửi CV", "gửi <en>c v</en>"), ("máy CNC", "máy <en>c n c</en>"),
+    ("tải APP", "tải app"), ("mạng LAN", "mạng lan"),
+])
+def test_acronym_review(norm, text, expected):
+    assert norm.normalize(text) == expected
+
+
+# Document codes with a lowercase tail stay whole across the hyphen.
+@pytest.mark.parametrize("text,expected", [
+    ("Chỉ thị 05/CT-TTg", "chỉ thị không năm trên xê tê tê tê giê"),
+    ("theo QĐ-TTg", "theo qui đê tê tê giê"),
+    ("Nghị định 100/2019/NĐ-CP", "nghị định một trăm trên hai nghìn không trăm mười chín trên nờ đê xê phê"),
+])
+def test_document_codes(norm, text, expected):
+    assert norm.normalize(text) == expected

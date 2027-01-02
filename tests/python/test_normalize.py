@@ -517,7 +517,7 @@ TEST_CASES = [
     ("máy ATM", "máy a tê mờ"),
     ("xét nghiệm PCR", "xét nghiệm <en>p c r</en>"),
     ("dùng VPN", "dùng <en>v p n</en>"),
-    ("máy CNC", "máy xê nờ xê"),
+    ("máy CNC", "máy <en>c n c</en>"),
     # Câu tiếng Anh lật mặc định trở lại, cùng cổng en_ctx với nhánh Expand.
     # Áp dụng cho cả mục khai báo LettersNative, không chỉ nhánh fallback.
     ("The CTV team will join us", "the <en>c t v</en> team will join us"),
@@ -956,7 +956,7 @@ TEST_CASES = [
      "thế kỷ hai mươi mốt chứng kiến sự phát triển của <en>AI</en> và vũ trụ học"),
     ("Đề án 06 và Chỉ thị 04", "đề án không sáu và chỉ thị không bốn"),
     ("Ông Lưu Trung Thái, Chủ tịch HĐQT MB cho biết, vốn hóa của ngân hàng đã tăng gần 10 lần kể từ năm 2017, đạt khoảng 8,5 tỷ USD, tạo nền tảng cho mục tiêu 10 tỷ USD vào năm 2027.",
-     "ông lưu trung thái, chủ tịch hội đồng quản trị mờ bê cho biết, vốn hóa của ngân hàng đã tăng gần mười lần kể từ năm hai nghìn không trăm mười bảy, đạt khoảng tám phẩy năm tỷ <en>u s d</en>, tạo nền tảng cho mục tiêu mười tỷ <en>u s d</en> vào năm hai nghìn không trăm hai mươi bảy."),
+     "ông lưu trung thái, chủ tịch hội đồng quản trị em bê cho biết, vốn hóa của ngân hàng đã tăng gần mười lần kể từ năm hai nghìn không trăm mười bảy, đạt khoảng tám phẩy năm tỷ <en>u s d</en>, tạo nền tảng cho mục tiêu mười tỷ <en>u s d</en> vào năm hai nghìn không trăm hai mươi bảy."),
     ("Nếu đã từng đọc cuốn sách trên của Simon, hoặc đã xem anh thuyết trình về khái niệm tại sao trên diễn đàn TED.com, thì có lẽ bạn không còn xa lạ với vòng tròn vàng.",
      "nếu đã từng đọc cuốn sách trên của simon, hoặc đã xem anh thuyết trình về khái niệm tại sao trên diễn đàn tê e đê chấm com, thì có lẽ bạn không còn xa lạ với vòng tròn vàng."),
     ("Dân số thế giới khoảng 7,888,000,000 người (~7.9B).",
