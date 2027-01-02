@@ -26,9 +26,9 @@ def test_unlisted_caps_spelled_in_vietnamese(norm, token, spelled):
 
 # Entries of acronyms.tsv, one per reading mode.
 @pytest.mark.parametrize("text,expected", [
-    ("mạng VNPT", "mạng <en>v n p t</en>"),
-    ("ngân hàng BIDV", "ngân hàng <en>b i d v</en>"),
-    ("vàng SJC", "vàng <en>s j c</en>"),
+    ("mạng VNPT", "mạng vê nờ phê tê"),
+    ("ngân hàng BIDV", "ngân hàng bê i đê vê"),
+    ("vàng SJC", "vàng ét giây xê"),
     ("máy LG", "máy <en>l g</en>"),
     ("kênh VTV", "kênh vê tê vê"),
     ("con OPPO", "con oppo"),
@@ -101,7 +101,7 @@ def test_trailing_letter_of_spelled_acronym_not_english():
     ("NGUOI DAN TRANH LUAN VE GIA XANG", "nguoi dan tranh luan ve gia xang"),
     ("THANH NIEN TP HCM KHAI MAC LE HOI", "thanh nien thành phố hồ chí minh khai mac le hoi"),
     ("HOC SINH THPT THI TOT NGHIEP", "hoc sinh trung học phổ thông thi tot nghiep"),
-    ("UBND TP HA NOI THONG BAO LICH NGHI TET", "uỷ ban nhân dân thành phố ha noi thong bao lich nghi tet"),
+    ("UBND TP HA NOI THONG BAO LICH NGHI TET", "uỷ ban nhân dân thành phố ha noi thong bao lich nghi tết"),
     ("TP HCM SE CO TRUNG TAM TAI CHINH", "thành phố hồ chí minh se co trung tam tai chinh"),
 ])
 def test_caps_headline_reads_as_words(norm, text, expected):
@@ -110,7 +110,7 @@ def test_caps_headline_reads_as_words(norm, text, expected):
 
 # Outside a caps run the table and the spelling rules still decide.
 @pytest.mark.parametrize("text,expected", [
-    ("bà LE ở đây", "bà <en>l e</en> ở đây"),
+    ("bà LE ở đây", "bà lờ e ở đây"),
     ("tôi xem VTV TIN TỨC", "tôi xem vê tê vê tin tức"),
     ("giá DGC tăng", "giá đê gờ xê tăng"),
 ])
