@@ -175,6 +175,7 @@ def test_medical_imaging(norm, text, expected):
     ("xe BMW", "xe bi em đúp"), ("tổ chức APEC", "tổ chức a péc"), ("cơ quan NASA", "cơ quan na sa"),
     ("số IMEI", "số i mây"), ("gửi CV", "gửi <en>c v</en>"), ("máy CNC", "máy <en>c n c</en>"),
     ("tải APP", "tải app"), ("mạng LAN", "mạng lan"),
+    ("anh PT ở phòng tập", "anh <en>p t</en> ở phòng tập"),
 ])
 def test_acronym_review(norm, text, expected):
     assert norm.normalize(text) == expected
