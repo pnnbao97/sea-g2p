@@ -49,14 +49,14 @@ fn value(s: &str) -> Option<u32> {
     if digits.is_empty() {
         return None;
     }
-    let mut total = 0;
+    let mut total: i64 = 0;
     for (i, d) in digits.iter().enumerate() {
         match digits.get(i + 1) {
-            Some(next) if d < next => total -= *d as i64 as u32,
-            _ => total += d,
+            Some(next) if d < next => total -= i64::from(*d),
+            _ => total += i64::from(*d),
         }
     }
-    Some(total)
+    u32::try_from(total).ok().filter(|&v| v > 0)
 }
 
 /// Expand Roman numerals that a cue word licenses.
@@ -90,4 +90,20 @@ pub fn expand(text: &str, cues: &RomanCues, cardinal: fn(&str) -> String) -> Str
 fn preceded_by_cue(text: &str, pos: usize, cues: &RomanCues) -> bool {
     let before = text[..pos].trim_end().to_lowercase();
     cues.words.iter().any(|w| before.ends_with(w))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::value;
+
+    #[test]
+    fn handles_subtractive_numerals_without_underflow() {
+        assert_eq!(value("IV"), Some(4));
+        assert_eq!(value("IX"), Some(9));
+        assert_eq!(value("XL"), Some(40));
+        assert_eq!(value("XC"), Some(90));
+        assert_eq!(value("CD"), Some(400));
+        assert_eq!(value("CM"), Some(900));
+        assert_eq!(value("MCMXCIV"), Some(1994));
+    }
 }
