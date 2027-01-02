@@ -64,6 +64,7 @@ ACTH	vi
 AD	vi
 ADB	en
 ADC	vi
+ADD	word
 ADFGVX	vi
 ADG	vi
 ADHD	en
@@ -81,8 +82,10 @@ AFC	vi
 AFK	en
 AFPFL	vi
 AFVN	vi
+AGE	word
 AGF	vi
 AGG	vi
+AGO	word
 AGR	vi
 AGSS	en
 AGX	vi
@@ -93,6 +96,7 @@ AI	en
 AIA	vi
 AIAA	vi
 AIC	vi
+AID	word
 AIDC	vi
 AIDS	word
 AIESEC	word
@@ -100,12 +104,14 @@ AIFM	vi
 AIG	vi
 AIH	vi
 AIMMS	vi
+AIR	word
 AIS	vi
 AJCEP	vi
 AJPW	vi
 AKMS	vi
 ALBC	vi
 ALCM	vi
+ALL	word
 ALT	vi
 AM	en
 AMC	vi
@@ -129,6 +135,7 @@ ANTM	en
 ANTT	vi
 ANTV	vi
 ANU	en
+ANY	word
 ANZ	en
 AOKP	vi
 AOMG	vi
@@ -158,6 +165,7 @@ AQI	en
 AQUA	word
 AR	en
 ARDC	vi
+ARE	word
 ARK	vi
 ARM	word
 ARMM	vi
@@ -172,8 +180,10 @@ ASCC	vi
 ASCII	word
 ASEAN	word
 ASFV	vi
+ASH	word
 ASIAD	fixed	a si át
 ASIC	word
+ASK	word
 ASLV	vi
 ASML	vi
 ASMP	vi
@@ -192,6 +202,7 @@ ASVK	vi
 ASWCS	vi
 ATANTT	vi
 ATCC	vi
+ATE	word
 ATEEZ	word
 ATG	vi
 ATGM	en
@@ -209,10 +220,13 @@ AWS	en
 AZA	vi
 B2B	fixed	__start_en__b__end_en__ two __start_en__b__end_en__
 BABYMONSTER	fixed	baby monster
+BAD	word
 BAF	vi
 BAFTA	word
+BAG	word
 BAL	vi
 BALB	vi
+BAR	word
 BASE	word
 BASF	en
 BASIC	word
@@ -244,6 +258,7 @@ BDT	vi
 BDW	vi
 BECCS	vi
 BED	word
+BEE	word
 BEL	vi
 BERT	word
 BETWEEN	word
@@ -267,11 +282,13 @@ BHXH	expand	bảo hiểm xã hội
 BHYT	expand	bảo hiểm y tế
 BIC	vi
 BIDV	vi
+BIG	word
 BIGBANG	fixed	big bang
 BIO	vi
 BIOS	word
 BIPM	vi
 BIS	vi
+BIT	word
 BKACAD	vi
 BKAV	vi
 BKC	vi
@@ -301,6 +318,9 @@ BOINC	word
 BOMARC	word
 BOOTP	vi
 BOT	vi
+BOW	word
+BOX	word
+BOY	word
 BPC	vi
 BQB	vi
 BQL	vi
@@ -340,6 +360,9 @@ BTTTT	expand	bộ thông tin và truyền thông
 BTU	vi
 BTV	vi
 BTW	vi
+BUG	word
+BUS	word
+BUY	word
 BV	expand	bệnh viện
 BVG	vi
 BVHTT	expand	bộ văn hoá thông tin
@@ -355,6 +378,7 @@ BWS	vi
 BXH	expand	bảng xếp hạng
 BY	word
 BYD	vi
+BYE	word
 BYT	expand	bộ y tế
 BĐ	vi
 BĐBP	expand	bộ đội biên phòng
@@ -505,6 +529,7 @@ COPD	en
 COROS	word
 COVAX	word
 COVID	word
+COW	word
 CP	en
 CPA	en
 CPAP	vi
@@ -529,6 +554,7 @@ CRFSO	vi
 CRISPR	word
 CRM	en
 CRV	vi
+CRY	word
 CSAIL	vi
 CSAR	vi
 CSAT	vi
@@ -574,6 +600,7 @@ CUDA	expand	cu đa
 CUHK	vi
 CURB	word
 CURCC	vi
+CUT	word
 CV	vi
 CVHE	vi
 CVN	vi
@@ -634,6 +661,7 @@ DHP	vi
 DHT	vi
 DIC	vi
 DID	vi
+DIE	word
 DIFC	en
 DIH	vi
 DINK	word
@@ -673,6 +701,7 @@ DNW	vi
 DOAJ	vi
 DOC	vi
 DOCG	vi
+DOG	word
 DOHC	vi
 DOJI	word
 DOL	vi
@@ -695,6 +724,7 @@ DRH	vi
 DRI	vi
 DRL	vi
 DRT	vi
+DRY	word
 DSC	vi
 DSD	vi
 DSE	vi
@@ -721,6 +751,7 @@ DTPA	vi
 DTR	vi
 DTT	vi
 DTX	vi
+DUO	word
 DVC	vi
 DVD	en
 DVG	vi
@@ -734,6 +765,8 @@ DXP	vi
 DXV	vi
 EA	vi
 EADS	en
+EAR	word
+EAT	word
 EBCDIC	vi
 EBD	vi
 EBIT	word
@@ -763,6 +796,7 @@ EEG	en
 EFTA	word
 EGCG	vi
 EGFR	vi
+EGG	word
 EGL	vi
 EIC	vi
 EID	vi
@@ -796,6 +830,7 @@ EPS	en
 EPSP	vi
 EQ	en
 ER	en
+ERA	word
 ERP	en
 ERROR	word
 ES	vi
@@ -814,17 +849,22 @@ EUR	en
 EURO	word
 EV	en
 EVA	vi
+EVE	word
 EVFTA	vi
 EVN	vi
 EVNHCMC	fixed	__start_en__e v n h c m c__end_en__
 EVS	vi
 EXCEPT	word
 EXID	en
+EYE	word
 EZVIZ	word
 FALSE	word
+FAN	word
 FANG	word
+FAR	word
 FARC	word
 FASB	vi
+FAT	word
 FBC	vi
 FBI	en
 FC	vi
@@ -838,6 +878,8 @@ FDNY	vi
 FE	vi
 FEBC	vi
 FED	word
+FEE	word
+FEW	word
 FFAR	vi
 FFWS	vi
 FGFA	vi
@@ -853,18 +895,24 @@ FIDE	word
 FIDH	vi
 FIFA	word
 FIGC	en
+FIN	word
 FINA	word
 FIR	vi
 FIT	word
 FITO	word
 FIVB	en
+FIX	word
 FLC	vi
+FLU	word
+FLY	word
 FM	vi
 FMEA	vi
 FNLA	vi
 FOC	vi
+FOG	word
 FOMO	word
 FOR	word
+FOX	word
 FPGA	en
 FPS	en
 FPT	vi
@@ -896,6 +944,8 @@ FUEPHVNS	vi
 FUESSVFL	vi
 FUETPVND	vi
 FUEVFVND	vi
+FUN	word
+FUR	word
 FUTA	fixed	phu ta
 FWD	vi
 GABA	word
@@ -906,6 +956,7 @@ GAM	vi
 # as the organ.
 GAN	word
 GANHRI	vi
+GAS	word
 GATT	word
 GB	fixed	gi ga bai
 GBIF	vi
@@ -922,9 +973,11 @@ GDW	vi
 GDĐT	expand	giáo dục đào tạo
 GEE	vi
 GEG	vi
+GEL	word
 GEM	word
 GEN	word
 GER	vi
+GET	word
 GFAJ	vi
 GFLOPS	word
 GG	vi
@@ -934,6 +987,7 @@ GHPGVN	expand	giáo hội phật giáo việt nam
 GHPGVNTN	expand	giáo hội phật giáo việt nam thống nhất
 GIC	vi
 GIF	word
+GIG	word
 GIGN	vi
 GIMPS	vi
 GINI	word
@@ -955,6 +1009,7 @@ GMX	vi
 GND	vi
 GO	word
 GOAT	word
+GOD	word
 GOOJODOQ	vi
 GPA	en
 GPC	vi
@@ -988,6 +1043,7 @@ GTT	vi
 GTVT	expand	giao thông vận tải
 GTX	vi
 GUGB	vi
+GUY	word
 GV	expand	giáo viên
 GVT	vi
 GWAS	vi
@@ -1002,6 +1058,7 @@ HAM	vi
 HAR	vi
 HARPS	word
 HARQ	vi
+HAS	word
 HAT	vi
 HAV	vi
 HAVING	word
@@ -1039,9 +1096,11 @@ HEC	vi
 HEJ	vi
 HEMT	vi
 HEP	vi
+HER	word
 HES	vi
 HEV	vi
 HEVC	en
+HEY	word
 HFB	vi
 HFC	vi
 HFIC	vi
@@ -1058,6 +1117,8 @@ HID	vi
 HIEUTHUHAI	fixed	hiếu thứ hai
 HII	vi
 HIO	vi
+HIS	word
+HIT	word
 HJS	vi
 HKB	vi
 HKFA	en
@@ -1095,6 +1156,7 @@ HOME	word
 HONOR	word
 HOSE	word
 HOT	word
+HOW	word
 HP	en
 HPA	vi
 HPB	vi
@@ -1185,6 +1247,7 @@ ICBN	vi
 ICC	en
 ICCPR	vi
 ICCS	en
+ICE	word
 ICF	vi
 ICG	vi
 ICI	vi
@@ -1247,6 +1310,7 @@ ILA	vi
 ILB	vi
 ILC	vi
 ILFC	vi
+ILL	word
 ILO	en
 ILS	vi
 IMAP	word
@@ -1260,6 +1324,7 @@ IMSLP	vi
 IMTS	vi
 IN	word
 INC	vi
+INK	word
 INN	vi
 INNER	word
 INSEE	word
@@ -1324,17 +1389,22 @@ IXSS	vi
 IZC	vi
 JACCS	vi
 JAKQ	vi
+JAM	word
+JAR	word
 JASDF	vi
 JASSM	vi
 JBL	en
 JCB	en
 JDAM	en
+JET	word
 JFET	vi
 JLL	vi
 JLPT	en
 JMSDF	en
+JOB	word
 JOIN	word
 JOS	vi
+JOY	word
 JPEG	word
 JPY	en
 JSDF	en
@@ -1361,6 +1431,7 @@ KDDI	vi
 KDL	expand	khu du lịch
 KDT	vi
 KEB	vi
+KEY	word
 KFC	en
 KGM	vi
 KH&CN	expand	khoa học công nghệ
@@ -1378,6 +1449,7 @@ KHXH	expand	khoa học xã hội
 KHĐT	expand	kế hoạch đầu tư
 KI	fixed	ca i
 KICC	vi
+KID	word
 KIP	vi
 KIS	vi
 KKBOX	word
@@ -1441,6 +1513,7 @@ LEADR	vi
 LEC	vi
 LED	word
 LEFT	word
+LEG	word
 LEHA	word
 LERX	vi
 LG	en
@@ -1455,7 +1528,9 @@ LGL	vi
 LHC	vi
 LHP	expand	liên hoan phim
 LHQ	expand	liên hợp quốc
+LID	word
 LIDAR	word
+LIE	word
 LIG	vi
 LIHKG	vi
 LIKE	word
@@ -1471,9 +1546,12 @@ LMFAO	vi
 LMH	vi
 LMI	vi
 LNC	vi
+LOG	word
+LOL	word
 LOQ	vi
 LOSC	vi
 LOTTE	word
+LOW	word
 LPGA	vi
 LPS	vi
 LPT	vi
@@ -1499,7 +1577,9 @@ LĐTBXH	expand	lao động thương binh xã hội
 MAC	word
 MACD	vi
 MACV	en
+MAD	word
 MALL	word
+MAP	word
 MAPK	vi
 MATLAB	word
 MAX	word
@@ -1547,6 +1627,7 @@ MI	word
 MI5	fixed	__start_en__m i__end_en__ five
 MI6	fixed	__start_en__m i__end_en__ six
 MIC	word
+MID	word
 MIDORI	word
 MIDP	vi
 MIE	vi
@@ -1578,6 +1659,7 @@ MNEK	vi
 MNIST	word
 MNLA	vi
 MOBILE	word
+MOD	word
 MOMENTUM	word
 MOMO	fixed	mô mô
 MONO	word
@@ -1623,7 +1705,9 @@ MTS	vi
 MTTQ	expand	mặt trận tổ quốc
 MTV	en
 MU	vi
+MUD	word
 MUFG	vi
+MUG	word
 MUSL	vi
 MUTCD	vi
 MV	en
@@ -1691,6 +1775,7 @@ NEM	vi
 NEO	word
 NET	word
 NEU	vi
+NEW	word
 NEWTATCO	word
 NFC	en
 NFL	en
@@ -1709,6 +1794,7 @@ NHT	vi
 NHTSA	vi
 NHV	vi
 NICU	word
+NIL	word
 NIMH	vi
 NIPT	vi
 NJC	vi
@@ -1789,6 +1875,7 @@ NYU	en
 NĐ	expand	nghị định
 # Document reference codes are spelled, not expanded.
 NĐ-CP	expand	nờ đê xê phê
+OAK	word
 OASIS	word
 OCB	vi
 OCH	vi
@@ -1796,10 +1883,13 @@ OCLC	en
 OCR	en
 ODA	en
 ODBC	vi
+ODD	word
 ODM	en
 OECD	en
 OEM	en
+OF	word
 OFDM	vi
+OFF	word
 OFFSET	word
 OG	vi
 OHCHR	vi
@@ -1811,6 +1901,7 @@ OK	fixed	ô kê
 OKDVA	vi
 OKR	en
 OKX	en
+OLD	word
 OLED	word
 OLPC	vi
 OLTP	vi
@@ -1830,6 +1921,7 @@ OPCW	vi
 OPEC	word
 OPES	word
 OPPO	word
+OPT	word
 OR	word
 ORDER	word
 ORNL	vi
@@ -1845,10 +1937,14 @@ OST	vi
 OT	vi
 OTC	en
 OTP	vi
+OUR	word
+OUT	word
 OUTER	word
+OWN	word
 OYO	vi
 PAC	vi
 PACE	word
+PAD	word
 PAI	vi
 PAIGC	vi
 PAN	word
@@ -1857,6 +1953,7 @@ PARC	word
 PARKROYAL	fixed	park royal
 PAS	vi
 PAT	vi
+PAY	word
 PBOC	vi
 PBP	vi
 PBT	vi
@@ -1913,6 +2010,9 @@ PHS	vi
 PIA	vi
 PIC	vi
 PID	vi
+PIE	word
+PIG	word
+PIN	word
 PIS	vi
 PISA	word
 PIT	vi
@@ -1947,7 +2047,9 @@ PNP	vi
 PNT	vi
 POB	vi
 POCO	word
+POD	word
 POM	vi
+POP	word
 POPS	word
 PORCN	vi
 POS	word
@@ -2003,7 +2105,9 @@ PTTH	expand	phát thanh truyền hình
 PTTK	vi
 PTV	vi
 PTX	vi
+PUB	word
 PUBG	en
+PUT	word
 PV	expand	phóng viên
 PVB	vi
 PVE	vi
@@ -2080,6 +2184,7 @@ RAL	vi
 RAM	word
 RAMC	vi
 RANKL	vi
+RAP	word
 RAT	vi
 RATP	vi
 RAW	word
@@ -2104,6 +2209,7 @@ RGG	vi
 RIAA	en
 RIAJ	vi
 RIC	vi
+RID	word
 RIGHT	word
 RISC	word
 RIVF	vi
@@ -2118,6 +2224,7 @@ RNN	en
 RNZAF	vi
 ROA	en
 ROAS	en
+ROB	word
 ROCN	vi
 ROCS	en
 ROE	en
@@ -2127,6 +2234,7 @@ ROKR	vi
 ROM	word
 RON	word
 ROTC	vi
+ROW	word
 RP	vi
 RS	vi
 RSAF	vi
@@ -2143,6 +2251,7 @@ RTOS	vi
 RTSP	en
 RTVE	vi
 RTX	en
+RUG	word
 RWAAI	vi
 RWBY	vi
 RX	vi
@@ -2153,6 +2262,7 @@ SABC	vi
 SAC	vi
 SACD	vi
 SACP	vi
+SAD	word
 SADC	vi
 SADR	vi
 SAHA	word
@@ -2164,6 +2274,7 @@ SARS	word
 SAT	word
 SATA	word
 SATB	vi
+SAW	word
 SBB	vi
 SBD	expand	số báo danh
 SBIC	vi
@@ -2209,10 +2320,12 @@ SEAL	word
 SEATO	word
 SECC	vi
 SED	vi
+SEE	word
 SELECT	word
 SEO	en
 SERVQUAL	word
 SEVENTEEN	word
+SEX	word
 SFC	vi
 SFG	vi
 SFI	vi
@@ -2241,17 +2354,21 @@ SIM	word
 SIMD	vi
 SIP	vi
 SIPG	vi
+SIR	word
 SIU	vi
+SIX	word
 SJC	vi
 SJE	vi
 SJF	vi
 SJM	vi
 SKG	vi
 SKH	vi
+SKI	word
 SKN	vi
 SKU	en
 SKV	vi
 SKVICH	vi
+SKY	word
 SLBM	en
 SLD	vi
 SLM	en
@@ -2295,6 +2412,7 @@ SPLA	vi
 SPM	vi
 SPV	vi
 SPX	vi
+SPY	word
 SQL	en
 SRA	vi
 SRAM	en
@@ -2328,6 +2446,7 @@ STP	vi
 STS	vi
 STT	vi
 STW	vi
+SUB	word
 SUGA	word
 SUV	en
 SV	expand	sinh viên
@@ -2360,6 +2479,7 @@ TAPSS	vi
 TAQT	vi
 TATTQT	vi
 TAW	vi
+TAX	word
 TB	en
 TBD	vi
 TBR	vi
@@ -2397,6 +2517,7 @@ TDT	vi
 TDTT	expand	thể dục thể thao
 TDTU	vi
 TDW	vi
+TEA	word
 TECNO	word
 TED	en
 TEG	vi
@@ -2470,6 +2591,7 @@ TNW	vi
 TOCFL	vi
 TOEFL	word
 TOEIC	word
+TOO	word
 TOP	word
 TOPIK	word
 TORCH	word
@@ -2478,6 +2600,7 @@ TOT	vi
 TOTP	vi
 TOW	vi
 TOWER	word
+TOY	word
 TP	en
 TP.HCM	expand	thành phố hồ chí minh
 TPAT	vi
@@ -2495,6 +2618,7 @@ TRC	vi
 TRDI	vi
 TRS	vi
 TRUE	word
+TRY	word
 TS	expand	tiến sĩ
 TSA	vi
 TSB	vi
@@ -2526,6 +2650,7 @@ TTTM	expand	trung tâm thương mại
 TTTT	expand	thông tin truyền thông
 TTXVN	expand	thông tấn xã việt nam
 TTZ	vi
+TUB	word
 TUF	vi
 TUG	vi
 TV	fixed	ti vi
@@ -2543,6 +2668,7 @@ TW	expand	trung ương
 TWCMN	vi
 TWG	vi
 TWICE	word
+TWO	word
 TWS	vi
 TX	vi
 TX-0	fixed	__start_en__t x__end_en__ zero
@@ -2637,6 +2763,7 @@ USCG	vi
 USCGC	vi
 USD	en
 USDA	en
+USE	word
 USFDA	vi
 USFSA	vi
 USFWS	vi
@@ -2867,11 +2994,18 @@ VĐV	expand	vận động viên
 WABC	vi
 WACC	vi
 WAGGGS	vi
+WAR	word
+WAS	word
 WASP	word
+WAX	word
+WAY	word
 WB	en
 WCDMA	vi
 WD	vi
+WE	word
+WEB	word
 WER	en
+WET	word
 WF	vi
 WFEO	vi
 WFH	en
@@ -2879,8 +3013,11 @@ WHATWG	vi
 WHEN	word
 WHERE	word
 WHO	vi
+WHY	word
 WIBP	vi
 WIFI	word
+WIN	word
+WIT	word
 WJSN	en
 WLAN	vi
 WMAP	vi
@@ -2889,6 +3026,7 @@ WON	word
 WOODZ	word
 WOOHP	vi
 WORMS	word
+WOW	word
 WPS	vi
 WSB	vi
 WSOF	vi
@@ -2929,17 +3067,22 @@ XSKT	expand	xổ số kiến thiết
 XXL	vi
 XXXL	vi
 YBM	vi
+YES	word
 YHCT	expand	y học cổ truyền
 YHWH	vi
 YIAY	vi
 YOASOBI	word
 YOLO	word
+YOU	word
 YSCC	vi
 YSL	en
 YTC	vi
 YYYY	vi
 ZANU	word
+ZEN	word
 ZIM	vi
+ZIP	word
+ZOO	word
 ZPAP	vi
 ZPAV	vi
 ZS	vi
