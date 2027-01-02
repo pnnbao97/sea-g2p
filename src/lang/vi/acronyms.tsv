@@ -155,7 +155,7 @@ API	en
 APL	vi
 APM	vi
 APMV	vi
-APP	en
+APP	word
 APRV	vi
 APS	vi
 APT	vi
@@ -178,7 +178,7 @@ ASAP	word
 ASBR	vi
 ASCC	vi
 ASCII	word
-ASEAN	word
+ASEAN	fixed	a xê an
 ASFV	vi
 ASH	word
 ASIAD	fixed	a si át
@@ -601,7 +601,7 @@ CUHK	vi
 CURB	word
 CURCC	vi
 CUT	word
-CV	vi
+CV	en
 CVHE	vi
 CVN	vi
 CVT	vi
@@ -1375,7 +1375,7 @@ ITO	vi
 ITS	vi
 ITSM	vi
 ITTF	en
-IU	vi
+IU	en
 IUAES	vi
 IUCN	vi
 IUPAC	word
@@ -1489,7 +1489,7 @@ LA	vi
 LAB	word
 LAFC	vi
 LAI	vi
-LAN	en
+LAN	word
 LAPD	en
 LASER	word
 LASIK	word
@@ -1519,10 +1519,10 @@ LERX	vi
 LG	en
 LGBT	en
 LGBTI	en
-LGBTIQ	vi
+LGBTIQ	en
 LGBTQ	en
-LGBTQI	vi
-LGBTQIA	vi
+LGBTQI	en
+LGBTQIA	en
 LGC	vi
 LGL	vi
 LHC	vi
@@ -1704,7 +1704,7 @@ MTP	vi
 MTS	vi
 MTTQ	expand	mặt trận tổ quốc
 MTV	en
-MU	vi
+MU	fixed	em u
 MUD	word
 MUFG	vi
 MUG	word
@@ -1735,7 +1735,7 @@ NASA	word
 NASCAR	word
 NASDAQ	word
 NASL	vi
-NATO	word
+NATO	fixed	na tô
 NAU	vi
 NAV	vi
 NAW	vi
@@ -1881,7 +1881,7 @@ OCB	vi
 OCH	vi
 OCLC	en
 OCR	en
-ODA	en
+ODA	vi
 ODBC	vi
 ODD	word
 ODM	en
@@ -2519,7 +2519,7 @@ TDTU	vi
 TDW	vi
 TEA	word
 TECNO	word
-TED	en
+TED	word
 TEG	vi
 TET	fixed	tết
 TF	vi
