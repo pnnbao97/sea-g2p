@@ -121,7 +121,11 @@ g2p = G2P(lang="vi")
 texts = ["Giá cổ phiếu tăng từ $0.000045 lên $1,234.5678 trong 3.5×10^6 giao dịch.", "Hãy gửi email đến support@example.com."]
 normalized = normalizer.normalize(texts)
 print(normalized)
-#['giá cổ phiếu tăng từ không chấm không không không không bốn lăm <en>u s d</en> lên một nghìn hai trăm ba mươi bốn phẩy năm sáu bảy tám <en>u s d</en> trong ba chấm năm nhân mười mũ sáu giao dịch.', 'hãy gửi email đến <en>support</en> a còng <en>example</en> chấm com.']
+#['giá cổ phiếu tăng từ không chấm không không không không bốn lăm <en>u s d</en> lên một nghìn hai trăm ba mươi bốn phẩy năm sáu bảy tám <en>u s d</en> trong ba chấm năm nhân mười mũ sáu giao dịch.', 'hãy gửi email đến support a còng example chấm com.']
+# English words are left bare ("support", "example"): G2P recognises them and
+# reads them in English. Only the letters of acronyms said in English are
+# wrapped in <en> ("<en>u s d</en>"): without it, the normalizer would turn each
+# bare letter into its Vietnamese name ("u ét đê").
 phonemes = g2p.convert(normalized)
 print(phonemes)
 #['zˈaːɜ kˈo4 fˈiɛɜw t̪ˈaŋ t̪ˌy2 xˌoŋ tʃˈəɜm xˌoŋ xˌoŋ xˌoŋ xˌoŋ bˈoɜn lˈam jˈuː ˈɛs dˈiː lˈen mˈo6t̪ ŋˈi2n hˈaːj tʃˈam bˈaː mˈyəj bˈoɜn fˈəɪ4 nˈam sˈaɜw bˈa4j t̪ˈaːɜm jˈuː ˈɛs dˈiː tʃˈɔŋ bˈaː tʃˈəɜm nˈam ɲˈən mˈyə2j mˈu5 sˈaɜw zˈaːw zˈi6c.', 'hˈa5j ɣˈy4j ˈiːmeɪl ɗˌeɜn səpˈɔːɹt ˈaː kˈɔ2ŋ ɛɡzˈæmpəl tʃˈəɜm kˈɔm.']
@@ -250,7 +254,13 @@ wheels are built exactly as before.
 - **Bilingual Support**: Handles mixed Vietnamese/English and Thai/English
   text seamlessly.
 - **Markup tags**: Wrap a span to control reading:
-  - `<en>...</en>` — keep the content for the English phonemizer (e.g. `<en>hello</en>`).
+  - `<en>...</en>` — read the content with the English phonemizer, and keep the
+    normalizer's hands off it. You rarely need it for words: English words are
+    read in English without it (`tôi thích hello lắm` → *həlˈoʊ*). It matters
+    for single letters, which the normalizer otherwise turns into Vietnamese
+    letter names (`chữ u s d` → *"chữ u ét đê"*). The normalizer emits the tag
+    only for that case: the letters of acronyms said in English
+    (`USD` → `<en>u s d</en>`).
   - `<math>...</math>` — read as a math formula: variable clusters are spelled
     letter-by-letter and operators/symbols are voiced, while function names
     (`sin`, `cos`, `log`, `lim`, ...) are preserved.
