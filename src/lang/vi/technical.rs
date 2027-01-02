@@ -75,22 +75,6 @@ pub fn dict_has_en(word: &str) -> bool {
     NORM_DICT.get().map(|d| d.has_english(word)).unwrap_or(false)
 }
 
-/// Is the English dictionary entry for `word` a spelled-out initialism? Such
-/// an entry ("hsbc" -> ˌeɪtʃˌɛsbˌiːsˈiː) carries a stress mark on nearly every
-/// letter, while a real word ("momentum", "nvidia") carries one or two.
-/// Returns false when the word has no English entry.
-pub fn dict_en_is_spelled(word: &str) -> bool {
-    let Some(d) = NORM_DICT.get() else { return false };
-    let phones: Option<String> = d.lookup_merged(word)
-        .filter(|p: &&str| p.starts_with("<en>"))
-        .map(|p: &str| p.to_string())
-        .or_else(|| d.lookup_common(word).map(|(_, en): (&str, &str)| en.to_string()));
-    let Some(p) = phones else { return false };
-    let stresses = p.chars().filter(|c: &char| *c == 'ˈ' || *c == 'ˌ').count();
-    let letters = word.chars().count();
-    letters >= 2 && stresses + 1 >= letters
-}
-
 /// Mark the single LETTERS in `s` as English and leave every word bare.
 ///
 /// The normalizer does not decide a word's language; only letters. Three
