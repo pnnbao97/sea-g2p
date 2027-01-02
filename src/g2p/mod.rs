@@ -559,6 +559,7 @@ impl G2PEngine {
                 // and follows the English anchor instead of being pushed away
                 // from it by the comma.
                 let mut left_anchor = None;
+                let mut left_idx = None;
                 let mut left_dist = 999;
                 let mut d = 0;
                 for l in (0..start).rev() {
@@ -567,6 +568,7 @@ impl G2PEngine {
                     d += 1;
                     if tokens[l].lang == "vi" || tokens[l].lang == "en" {
                         left_anchor = Some(tokens[l].lang.clone());
+                        left_idx = Some(l);
                         left_dist = d;
                         break;
                     }
@@ -601,8 +603,20 @@ impl G2PEngine {
                         // so they are not dragged into English.
                         let run_is_bare_letters = (start..=end)
                             .all(|k| tokens[k].content.chars().count() == 1);
+                        // A letter right after a Vietnamese letter name is the
+                        // tail of a spelled acronym ("ca bê i band" from
+                        // "KBI band"): it keeps the Vietnamese reading "i"
+                        // instead of following "band" into English "I".
+                        let after_vi_letter = l == "vi" && left_idx.is_some_and(|k| {
+                            let w = tokens[k].content.to_lowercase();
+                            crate::lang::vi::resources::VI_LETTER_NAMES
+                                .values()
+                                .any(|n: &&str| n.split(' ').last() == Some(w.as_str()))
+                        });
                         if !run_is_bare_letters && (l == "en" || r == "en") {
                             "en".to_string()
+                        } else if run_is_bare_letters && after_vi_letter {
+                            "vi".to_string()
                         } else {
                             r.clone()
                         }

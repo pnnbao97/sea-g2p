@@ -41,7 +41,7 @@ pub static VI_LETTER_NAMES: Lazy<HashMap<&'static str, &'static str>> = Lazy::ne
     m.insert("h", "hát"); m.insert("i", "i"); m.insert("j", "giây");
     m.insert("k", "ca"); m.insert("l", "lờ"); m.insert("m", "mờ");
     m.insert("n", "nờ"); m.insert("o", "ô"); m.insert("ô", "ô");
-    m.insert("ơ", "ơ"); m.insert("p", "phê"); m.insert("q", "qui");
+    m.insert("ơ", "ơ"); m.insert("p", "phê"); m.insert("q", "quy");
     m.insert("r", "rờ"); m.insert("s", "ét"); m.insert("t", "tê");
     m.insert("u", "u"); m.insert("ư", "ư"); m.insert("v", "vê");
     m.insert("w", "vê kép"); m.insert("x", "ích"); m.insert("y", "y");
@@ -288,6 +288,12 @@ pub static TECHNICAL_TERMS: Lazy<HashMap<&'static str, &'static str>> = Lazy::ne
     // language anchor, so "son" — a Vietnamese word too — follows the marked
     // "j" beside it and still reads sˈʌn rather than sˈɔn.
     m.insert("JSON", "__start_en__j__end_en__ son");
+    // Mixed readings that neither spelling nor the word-like fallback gives:
+    // "BBQ" is said with English letter names, "ABBANK" as "ab bank" and
+    // "USAID" as "U-S-aid".
+    m.insert("BBQ", "bi bi kiu");
+    m.insert("ABBANK", "__start_en__ab bank__end_en__");
+    m.insert("USAID", "__start_en__u s__end_en__ aid");
     m.insert("VRAM", "__start_en__v__end_en__ ram");
     // "arXiv" has an uppercase letter mid-word. Without this entry the camel
     // splitter produces "ar Xiv", and "xiv" hits a junk "roman fourteen"
@@ -493,6 +499,13 @@ pub static WORD_LIKE_ACRONYMS: Lazy<HashSet<&'static str>> = Lazy::new(|| {
         // arbiter because "pet" is not a Vietnamese word, so nothing else
         // stops it being spelled.
         "ELISA", "SCADA", "MOSFET", "NEET", "REIT", "EBIT", "GINI", "NSAID", "PET",
+        // Three-letter English words seen in capitals in product and brand
+        // names ("OPPO A5 PRO", "Logitech MX MASTER", "ASUS ROG"). Tokens of
+        // four letters or more need no entry: the word-like fallback in
+        // `normalize_acronyms` reads them as words; three letters and fewer
+        // are spelled unless listed here.
+        "PRO", "MAX", "LAB", "TOP", "RED", "NOW", "FIT", "ONE", "ACE", "ART", "CAR", "ECO",
+        "MIC", "GEM", "MAC", "RAW", "ARM", "OIL", "SHE", "BED", "PEN", "GEN", "ROG",
         "SELECT", "FROM", "WHERE", "ORDER", "BY", "LIMIT", "OFFSET", "GROUP", "HAVING", "JOIN", "LEFT", "RIGHT", 
         "INNER", "OUTER", "ON", "AS", "AND", "OR", "NOT", "IN", "BETWEEN", "LIKE", "IS", "NULL", "TRUE", "FALSE", 
         "CASE", "WHEN", "THEN", "ELSE", "END", "UNION", "INTERSECT", "EXCEPT", "DESC"
@@ -630,7 +643,9 @@ pub static ACRONYMS_SPELL_EN: &[&str] = &[
 /// are both valid Vietnamese syllables AND dictionary words, so the arbiter
 /// read "thuế VAT" and "đo ROI" as the words "vat" and "roi" rather than
 /// spelling "vê a tê" and "rờ ô i".
-pub static ACRONYMS_SPELL_VI: &[&str] = &["VTV", "VTC", "HTV", "EU", "QĐ", "VAT", "ROI"];
+// "ACCA", "UUID" and "CIMB" are pronounceable, so without an entry the
+// word-like fallback would read them as words; all are spelled in practice.
+pub static ACRONYMS_SPELL_VI: &[&str] = &["VTV", "VTC", "HTV", "EU", "QĐ", "VAT", "ROI", "ACCA", "UUID", "CIMB"];
 
 /// The Vietnamese abbreviation table: one lookup façade with an explicit
 /// reading mode per entry, assembled from the data groups above
@@ -642,7 +657,12 @@ pub static VI_ABBREV: Lazy<AbbrevTable> = Lazy::new(|| {
     // outrank the mode-only groups — ASIAD and VRAM sit in WORD_LIKE_ACRONYMS
     // too, and must keep their Fixed readings ("a si át", "v ram").
     let mut t = AbbrevTable::new();
+    // The reviewed table in acronyms.tsv outranks every group below.
+    for (k, r) in ACRONYMS_TSV.iter() {
+        t.insert(k, r.clone());
+    }
     for (k, v) in ACRONYMS_EXCEPTIONS_VI.iter() {
+        if t.contains(k) { continue; }
         t.insert(k, Reading::Expand(v));
     }
     for (k, v) in TECHNICAL_TERMS.iter() {
@@ -658,6 +678,31 @@ pub static VI_ABBREV: Lazy<AbbrevTable> = Lazy::new(|| {
         if !t.contains(k) { t.insert(k, Reading::LettersNative); }
     }
     t
+});
+
+/// The reviewed all-caps table, from `acronyms.tsv` (the file documents the
+/// format and the reading modes).
+pub static ACRONYMS_TSV: Lazy<Vec<(&'static str, Reading)>> = Lazy::new(|| {
+    include_str!("acronyms.tsv")
+        .lines()
+        .map(str::trim_end)
+        .filter(|l: &&str| !l.trim().is_empty() && !l.starts_with('#'))
+        .filter_map(|l: &'static str| {
+            let mut f = l.split('\t');
+            let key = f.next()?.trim();
+            let mode = f.next()?.trim();
+            let reading = f.next().map(str::trim).unwrap_or("");
+            let r = match mode {
+                "en" => Reading::LettersEn,
+                "vi" => Reading::LettersNative,
+                "word" => Reading::WordEn,
+                "expand" if !reading.is_empty() => Reading::Expand(reading),
+                "fixed" if !reading.is_empty() => Reading::Fixed(reading),
+                _ => return None,
+            };
+            Some((key, r))
+        })
+        .collect()
 });
 
 /// Vietnamese brand names, keyed by lowercase brand with single spaces, from
@@ -729,6 +774,8 @@ pub static ROMAN_KEYWORDS: Lazy<HashSet<&'static str>> = Lazy::new(|| {
         "kỷ", "kỉ", "chương", "phần", "hồi", "quyển", "tập", "kỳ", "kì",
         "khoản", "điều", "mục", "đời", "vua", "chiến", "hội", "khóa", "khoá",
         "đệ", "triều", "quý", "lần", "vòng", "thứ",
+        // "giai đoạn IV" (cancer staging) and "nhà cấp IV" (building grade).
+        "đoạn", "cấp",
         // Names of monarchs and popes, which regularly carry Roman numerals.
         // Safe to list because only an uppercase numeral directly after them
         // can match.

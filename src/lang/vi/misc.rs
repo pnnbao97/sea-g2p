@@ -108,6 +108,7 @@ static RE_STANDALONE_LETTER: Lazy<FRegex> = Lazy::new(|| {
 pub static RE_ACRONYM: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(&format!(r"\b(?=[A-Z{}a-z{}0-9]*[A-Z{}])(?:[A-Z{}][a-z{}]?\d*){{2,}}(?:(?<=\d)[a-z{}]+)?\b", VI_UPPER, VI_UPPER, VI_UPPER, VI_UPPER, "đăâêôơư", "đăâêôơư")).unwrap()
 });
+static RE_WORD_TOKEN: Lazy<Regex> = Lazy::new(|| Regex::new(r"[\p{L}\p{N}]+").unwrap());
 static RE_VERSION: Lazy<FRegex> = Lazy::new(|| {
     FRegex::new(r"(?<![-\u2013\u2014])\b(\d+(?:\.\d+){2,})\b").unwrap()
 });
@@ -577,11 +578,44 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     && w.chars().filter(|c: &char| c.is_alphabetic()).all(|c: char| c.is_uppercase())
             });
 
+        // A heading whose caps were broken up by an earlier stage ("TP HCM"
+        // already expanded to "thành phố hồ chí minh") is no longer all-caps,
+        // so its words reach the acronym branch one by one. There "LE", "SE",
+        // "TOT" and "TET" are table entries or spelled. A caps token that is a
+        // Vietnamese syllable next to another caps syllable is heading text
+        // instead: "KHAI MAC LE HOI", "THI TOT NGHIEP", "NGHI TET". Positions
+        // are byte ranges in `s`, which `processed_s` still equals when the
+        // acronym pass below runs.
+        let caps_tokens: Vec<(usize, usize, bool)> = RE_WORD_TOKEN.find_iter(s)
+            .map(|m| {
+                let w = m.as_str();
+                let shouted = w.chars().count() >= 2
+                    && w.chars().all(|c: char| c.is_alphabetic() && c.is_uppercase())
+                    && is_vietnamese_syllable(w);
+                (m.start(), m.end(), shouted)
+            })
+            .collect();
+        let in_caps_run = |start: usize| -> bool {
+            match caps_tokens.iter().position(|t| t.0 == start) {
+                Some(i) => (i > 0 && caps_tokens[i - 1].2)
+                    || caps_tokens.get(i + 1).is_some_and(|t| t.2),
+                None => false,
+            }
+        };
+
         let mut processed_s = s.to_string();
         if !is_all_caps {
             processed_s = RE_ACRONYM.replace_all(&processed_s, |caps: &FCaps| {
                 let word = caps.get(0).unwrap().as_str();
                 if word.chars().all(|c: char| c.is_ascii_digit()) { return word.to_string(); }
+                if !en_ctx
+                    && word.chars().all(|c: char| c.is_ascii_uppercase())
+                    && is_vietnamese_syllable(word)
+                    && in_caps_run(caps.get(0).unwrap().start())
+                    && crate::lang::vi::technical::dict_has_vi(&word.to_lowercase())
+                {
+                    return word.to_lowercase();
+                }
                 // Table first: an entry's reading mode always wins over any
                 // heuristic below. Expand/Fixed normally fire in an earlier
                 // stage; matching them here too keeps the table authoritative
@@ -670,19 +704,32 @@ pub fn normalize_acronyms(text: &str, en_ctx: bool) -> String {
                     return res.join(" ");
                 }
 
-                // Unlisted all-caps ASCII token. The Vietnamese pipeline spells
-                // it with Vietnamese letter names — "CTV" -> "xê tê vê" —
-                // because the long tail of acronyms in Vietnamese text is
-                // Vietnamese (CTV, BQL, TTHC, OCOP, CPTPP). Tokens that must
-                // keep English letter names are the curated exception and live
-                // in ACRONYMS_SPELL_EN; before this, the default was the other
-                // way round and "mã OTP" came out "<en>o t p</en>".
+                // Unlisted all-caps ASCII token. A long token that reads as a
+                // word is a word: brand names and English words written in
+                // capitals ("OPPO", "REPI", "TRUST", "HUAWEI"). The English
+                // dictionary decides when it knows the token, otherwise the
+                // syllable test in `wordlike` does. Tokens shorter than four
+                // letters are nearly all initialisms and are spelled.
                 //
-                // An English sentence flips the default back, using the same
-                // `en_ctx` gate as the Expand/Fixed stage: "The CTV team" keeps
-                // English letters, just as "The VN team" spells v-n rather than
-                // expanding to "việt nam".
+                // Anything else is spelled with Vietnamese letter names — "CTV"
+                // -> "xê tê vê" — because the long tail of acronyms in
+                // Vietnamese text is Vietnamese (CTV, BQL, TTHC, UBND, tickers
+                // such as DGC). Tokens that need an English reading, an
+                // expansion or a fixed reading are listed in acronyms.tsv.
+                //
+                // An English sentence asks the dictionary first, using the same
+                // `en_ctx` gate as the Expand/Fixed stage.
                 if !en_ctx {
+                    let lower = word.to_lowercase();
+                    if word.chars().all(|c: char| c.is_ascii_uppercase())
+                        && crate::lang::vi::wordlike::is_word_like(
+                            &lower,
+                            crate::lang::vi::technical::dict_has_en(&lower),
+                            crate::lang::vi::technical::dict_en_is_spelled(&lower),
+                        )
+                    {
+                        return crate::lang::vi::technical::en_marked(&lower);
+                    }
                     let spelled = spell_vi(word);
                     return if spelled.is_empty() { word.to_string() } else { spelled };
                 }
@@ -799,13 +846,63 @@ pub fn expand_temperatures(text: &str) -> String {
     RE_DEGREE.replace_all(&res, " độ ").into_owned()
 }
 
+// "TP" means "thành phố" only in front of a place name ("TP Hồ Chí Minh",
+// "TP. Huế", "TP.HCM"); elsewhere it is a ticker or "take profit" and goes to
+// the acronym table. The dot is consumed so it does not read as a sentence
+// end. Capitalised English words that follow a brand ("TP Bank") are excluded.
+// A dot or a space must separate "TP" from the name: run together, "TPP",
+// "TPS" and "TPC" are acronyms of their own, and "TPHCM" is a table entry.
+static RE_TP_CITY: Lazy<FRegex> = Lazy::new(|| {
+    FRegex::new(r"\bTP(?:\.\s*|\s+)(?=\p{Lu})(?!(?:Bank|BANK|Group|GROUP|Holdings|Securities|Link)\b)").unwrap()
+});
+// "CP" means "cổ phần" right after "công ty" / "cty" ("Công ty CP Sữa"); a
+// bare "CP" ("tập đoàn CP") is a name and goes to the acronym table.
+static RE_CP_COMPANY: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?i)\b(công ty|cty)\s+CP\b").unwrap()
+});
+
+/// Context-dependent expansions that the abbreviation table cannot express.
+fn expand_context_acronyms(text: &str) -> String {
+    let t = RE_TP_CITY.replace_all(text, "thành phố ").into_owned();
+    RE_CP_COMPANY.replace_all(&t, |c: &Captures| {
+        // Keep the original case of "công ty"; "CP" is case-sensitive.
+        if &c[0][c[0].len() - 2..] == "CP" { format!("{} cổ phần", &c[1]) } else { c[0].to_string() }
+    }).into_owned()
+}
+
+/// Is the word just before a Roman-numeral-shaped token a proper name inside
+/// the sentence ("Anh Dũng IV", "Hades II")? A capitalised word that opens the
+/// sentence does not count ("Truyền IV xong ...").
+fn after_proper_name(preceding: &str) -> bool {
+    let mut words = preceding.split_whitespace().rev();
+    let Some(prev) = words.next() else { return false };
+    let first = prev.chars().next().unwrap_or(' ');
+    if !first.is_uppercase() || prev.chars().all(|c: char| !c.is_alphabetic() || c.is_uppercase()) {
+        return false;
+    }
+    match words.next() {
+        Some(w) => !w.ends_with(['.', '!', '?', ':']),
+        None => false,
+    }
+}
+
+/// Roman numerals made of I, V and X only that are never acronyms in practice
+/// ("II", "III", "VII", "IX", "XIV"). "IV" and "VI" are excluded: they are also
+/// read as letters ("tiêm IV") or as the syllable "vi".
+fn is_unambiguous_roman(tok: &str) -> bool {
+    tok.chars().count() >= 2
+        && tok.chars().all(|c: char| matches!(c, 'I' | 'V' | 'X'))
+        && tok != "IV" && tok != "VI"
+}
+
 pub fn normalize_others(text: &str, en_ctx: bool) -> String {
     let text = RE_TITLE_DOT.replace_all(text, "$1 ").into_owned();
     let text = if en_ctx {
         text
     } else {
         let t = RE_DISTRICT_DOT.replace_all(&text, "quận ").into_owned();
-        RE_WARD_DOT.replace_all(&t, "phường ").into_owned()
+        let t = RE_WARD_DOT.replace_all(&t, "phường ").into_owned();
+        expand_context_acronyms(&t)
     };
     let text = RE_ABS.replace_all(&text, " giá trị tuyệt đối của $1 ").into_owned();
     // Pure-English sentences do NOT get Vietnamese expansions: "VN" stays as
@@ -853,7 +950,11 @@ pub fn normalize_others(text: &str, en_ctx: bool) -> String {
     let roman_src = res.clone();
     res = RE_ROMAN_NUMBER.replace_all(&roman_src, |caps: &FCaps| {
         let m = caps.get(0).unwrap();
-        if has_roman_context(&roman_src[..m.start()]) {
+        let pre = &roman_src[..m.start()];
+        if has_roman_context(pre)
+            || (!en_ctx && (is_unambiguous_roman(m.as_str())
+                || (matches!(m.as_str(), "IV" | "VI") && after_proper_name(pre))))
+        {
             expand_roman(m.as_str())
         } else {
             m.as_str().to_string()
