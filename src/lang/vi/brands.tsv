@@ -19,7 +19,7 @@ zalopay	da lô pay
 zalo pay	da lô pay
 # "vyn", not "vin": beside Vietnamese words G2P reads "vin" as Vietnamese
 # (vˈi6n); "vyn" keeps the English vˈɪn.
-vinmomo	vyn mô mô
+vinmomo	vin mô mô
 
 # Banks. The embedded acronym would otherwise hit the abbreviation table
 # ("BV" -> "bệnh viện", "TP" -> "thành phố") or be spelled letter by letter.
@@ -42,3 +42,14 @@ misa	mi sa
 gomo	gô mô
 co.opmart	cô óp mart
 coopmart	cô óp mart
+vincom	vin com
+vinfast	vin fast
+vinhomes	vin homes
+vietinbank	việt tin bank
+techcombank	tech com bank
+petrolimex	phê trô li méc
+baemin	bê min
+thaco	tha cô
+sacombank	sa com bank
+habeco	ha bê cô
+sabeco	sa bê cô
