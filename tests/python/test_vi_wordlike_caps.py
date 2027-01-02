@@ -1,4 +1,4 @@
-"""All-caps tokens in Vietnamese text: acronyms.tsv, word-like fallback,
+"""All-caps tokens in Vietnamese text: acronyms.tsv, the long-token word rule,
 Vietnamese-letter fallback, Roman numerals and the TP / CP context rules."""
 import pytest
 
@@ -10,8 +10,12 @@ def norm():
     return Normalizer(lang="vi")
 
 
-# Unlisted, four letters or more, pronounceable: read as a word.
-@pytest.mark.parametrize("token", ["REPI", "TRUST", "HOSE", "HUST", "AMDI", "LOTTE", "KOSMIK"])
+# Unlisted, four letters or more, with a vowel: read as a word (dictionary or
+# neural model), whatever its consonant clusters.
+@pytest.mark.parametrize("token", [
+    "REPI", "TRUST", "HOSE", "HUST", "AMDI", "LOTTE", "KOSMIK",
+    "RADWIMPS", "SIGGRAPH", "KOSDAQ", "XPERIA", "KHATOCO", "TORCH",
+])
 def test_long_pronounceable_caps_read_as_word(norm, token):
     assert norm.normalize(f"cái {token} này") == f"cái {token.lower()} này"
 
@@ -19,6 +23,10 @@ def test_long_pronounceable_caps_read_as_word(norm, token):
 # Unlisted and not word-like: Vietnamese letter names.
 @pytest.mark.parametrize("token,spelled", [
     ("XYZ", "ích y dét"), ("SPK", "ét phê ca"), ("QWRT", "quy vê kép rờ tê"), ("ZBK", "dét bê ca"),
+    # No vowel, or a Roman numeral: spelled even at four letters or more.
+    ("TTHC", "tê tê hát xê"), ("BCHTW", "bê xê hát tê vê kép"), ("XLVIII", "ích lờ vê i i i"),
+    # Listed because the model would read them as words.
+    ("ISBN", "i ét bê nờ"), ("IUCN", "i u xê nờ"), ("HACCP", "hát a xê xê phê"),
 ])
 def test_unlisted_caps_spelled_in_vietnamese(norm, token, spelled):
     assert norm.normalize(f"cái {token} này") == f"cái {spelled} này"
