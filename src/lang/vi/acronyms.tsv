@@ -575,7 +575,7 @@ CSTO	vi
 CSV	en
 CSVN	expand	cộng sản việt nam
 CSĐT	vi
-CT	vi
+CT	en
 CT&XH	expand	chính trị xã hội
 CT-TTg	expand	xê tê tê tê giê
 CTB	vi
@@ -1678,7 +1678,7 @@ MRAC	vi
 MRAM	vi
 MRAP	vi
 MRCA	vi
-MRI	en
+MRI	fixed	em rai
 MRPII	vi
 MRSA	en
 MS DOS	fixed	__start_en__m s__end_en__ dos

@@ -153,3 +153,13 @@ def test_wikipedia_acronym_entries(norm, text, expected):
     "NEW", "BIG", "BOX", "KEY", "WIN", "HOT", "YOU", "SKY"])
 def test_code_keywords_read_as_words(norm, token):
     assert norm.normalize(f"lệnh {token} này") == f"lệnh {token.lower()} này"
+
+
+# Medical imaging: CT with English letters, MRI the way Vietnamese doctors say it.
+@pytest.mark.parametrize("text,expected", [
+    ("chụp CT", "chụp <en>c t</en>"),
+    ("chụp CT Scan", "chụp <en>c t</en> scan"),
+    ("chụp MRI", "chụp em rai"),
+])
+def test_medical_imaging(norm, text, expected):
+    assert norm.normalize(text) == expected
